@@ -16,8 +16,10 @@ class AuthService {
   static const String _usuarioSessaoKey = 'usuario_sessao';
   static const String _userStatusKey = 'user_status';
   static const String _userTypeKey = 'user_type';
-  static const String _baseUrl =
-      'https://festaproapi-b3gtbuaegjbucyap.canadacentral-01.azurewebsites.net';
+  static const String _baseUrl = String.fromEnvironment(
+    'API_BASE',
+    defaultValue: 'https://festaproapi-b3gtbuaegjbucyap.canadacentral-01.azurewebsites.net',
+  );
 
   static final AuthService _instance = AuthService._internal();
   factory AuthService() {
@@ -497,6 +499,7 @@ class AuthService {
 
     final headers = {
       'Content-Type': 'application/json',
+      'Accept': 'application/json',
       'Authorization': 'Bearer $_token',
     };
 

@@ -39,7 +39,8 @@ class _ClientPartyScreenState extends State<ClientPartyScreen> {
 
       // Buscar eventos do cliente
       final eventos = await _apiService.getEvents();
-      final eventoDoCliente = eventos.where((e) => e.id_client == userId).firstOrNull;
+      final listaEventos = eventos.where((e) => e.id_client == userId).toList();
+      final eventoDoCliente = listaEventos.isEmpty ? null : listaEventos.first;
 
       setState(() {
         _evento = eventoDoCliente;
@@ -86,7 +87,7 @@ class _ClientPartyScreenState extends State<ClientPartyScreen> {
             color: Colors.white,
           ),
         ),
-        backgroundColor: Colors.green,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         elevation: 0,
       ),
       body: RefreshIndicator(
@@ -225,6 +226,10 @@ class _ClientPartyScreenState extends State<ClientPartyScreen> {
             if (_evento?.local_view != null && _evento!.local_view!.isNotEmpty) ...[
               const SizedBox(height: 16),
               _buildInfoCard(Icons.location_on, 'Local', _evento!.local_view!),
+            ],
+            if (_evento?.anexo_contract != null && _evento!.anexo_contract!.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _buildInfoCard(Icons.description, 'Contrato', 'Contrato disponível no anexo da festa'),
             ],
           ],
         ),

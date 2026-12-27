@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -50,35 +51,76 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  double _getFormMaxWidth(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (kIsWeb && width > 600) return 420;
+    return width - 48; // mobile: margens
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isWeb = kIsWeb;
+    final formMaxWidth = _getFormMaxWidth(context);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isWeb ? Colors.grey.shade100 : Colors.white,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 48.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 60),
-                  
-                  // Logo/Ícone
-                  Center(
-                    child: SizedBox(
-                      width: 80,
-                      height: 80,
-                      child: Image.asset(
-                        'assets/logoDmais.png',
-                        fit: BoxFit.contain,
+            padding: EdgeInsets.symmetric(
+              horizontal: isWeb ? 24 : 24,
+              vertical: 24,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: formMaxWidth),
+              child: isWeb
+                  ? Material(
+                      elevation: 2,
+                      shadowColor: Colors.black26,
+                      borderRadius: BorderRadius.circular(16),
+                      color: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 40,
+                          vertical: 48,
+                        ),
+                        child: _buildFormContent(),
                       ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: _buildFormContent(),
                     ),
-                  ),
-                  
-                  const SizedBox(height: 80),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormContent() {
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 24),
+
+          // Logo/Ícone
+          Center(
+            child: SizedBox(
+              width: 80,
+              height: 80,
+              child: Image.asset(
+                'assets/logo_festapro.png',
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 48),
                   
                   // Campo Email
                   TextFormField(
@@ -117,8 +159,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(
-                          color: Colors.blue,
+                        borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
                           width: 2,
                         ),
                       ),
@@ -200,8 +242,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(
-                          color: Colors.blue,
+                        borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
                           width: 2,
                         ),
                       ),
@@ -247,7 +289,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             _rememberMe = value ?? false;
                           });
                         },
-                        activeColor: Colors.blue,
+                        activeColor: Theme.of(context).colorScheme.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4),
                         ),
@@ -270,14 +312,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _fazerLogin,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shadowColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        disabledBackgroundColor: Colors.blue[300],
+                        disabledBackgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.5),
                       ),
                       child: _isLoading
                           ? const SizedBox(
@@ -299,12 +341,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   
-                  const SizedBox(height: 40),
-                ],
-              ),
-            ),
-          ),
-        ),
+          const SizedBox(height: 40),
+        ],
       ),
     );
   }

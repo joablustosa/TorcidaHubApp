@@ -3,6 +3,8 @@ import 'calendar_screen.dart';
 import 'dashboard_screen.dart';
 import 'profile_screen.dart';
 import '../../widgets/add_evento_sheet.dart';
+import '../../widgets/add_cliente_sheet.dart';
+import '../../layouts/web_agenda_layout.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,22 +16,58 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 1;
 
-  final List<Widget> _screens = [
-    const DashboardScreen(),
-    const CalendarScreen(),
-    const ProfileScreen(),
-  ];
+  List<Widget> _getScreens(BuildContext context) {
+    return [
+      const DashboardScreen(),
+      CalendarScreen(
+        showDrawerButton: true,
+        onDayTapForNewEvent: (day) => _showAddEventoDialog(context, day),
+      ),
+      const ProfileScreen(),
+    ];
+  }
+
+  List<Widget> _getWebScreens(BuildContext context) {
+    return [
+      const DashboardScreen(),
+      CalendarScreen(
+        showDrawerButton: false,
+        onDayTapForNewEvent: (day) => _showAddEventoDialog(context, day),
+        onOpenConfigPressed: () => setState(() => _currentIndex = 2),
+      ),
+      const ProfileScreen(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final useWebLayout = WebAgendaLayout.shouldUseWebLayout(context);
+
+    if (useWebLayout) {
+      return WebAgendaLayout(
+        currentNavIndex: _currentIndex,
+        onNavTap: (index) => setState(() => _currentIndex = index),
+        onCreatePressed: () => _showAddEventoDialog(context),
+        onNewClientPressed: () {
+          AddClienteSheet.show(
+            context,
+            onClienteSaved: (_) => setState(() {}),
+          );
+        },
+        onRefresh: () => setState(() {}),
+        onSidebarDaySelected: (day) => _showAddEventoDialog(context, day),
+        child: _getWebScreens(context)[_currentIndex],
+      );
+    }
+
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: _getScreens(context)[_currentIndex],
       floatingActionButton: _currentIndex == 1
           ? FloatingActionButton(
               onPressed: () {
                 _showAddEventoDialog(context);
               },
-              backgroundColor: Colors.blue,
+              backgroundColor: Theme.of(context).colorScheme.primary,
               child: const Icon(Icons.add, color: Colors.white),
             )
           : FloatingActionButton(
@@ -38,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _currentIndex = 1;
                 });
               },
-              backgroundColor: Colors.blue,
+              backgroundColor: Theme.of(context).colorScheme.primary,
               child: const Icon(Icons.calendar_today, color: Colors.white),
               tooltip: 'Voltar à Agenda',
             ),
@@ -68,12 +106,12 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Icon(
             icon,
-            color: _currentIndex == index ? Colors.blue : Colors.grey,
+            color: _currentIndex == index ? Theme.of(context).colorScheme.primary : Colors.grey,
           ),
           Text(
             label,
             style: TextStyle(
-              color: _currentIndex == index ? Colors.blue : Colors.grey,
+              color: _currentIndex == index ? Theme.of(context).colorScheme.primary : Colors.grey,
               fontSize: 12,
             ),
           ),
@@ -82,15 +120,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showAddEventoDialog(BuildContext context) {
+  void _showAddEventoDialog(BuildContext context, [DateTime? initialDate]) {
     AddEventoSheet.show(
       context,
+      initialDate: initialDate,
       onEventoSaved: (evento) {
-        // Recarregar eventos no calendário
         setState(() {});
       },
       onRefresh: () {
-        // Recarregar eventos no calendário
         setState(() {});
       },
     );

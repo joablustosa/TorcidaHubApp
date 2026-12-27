@@ -24,31 +24,33 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
   @override
   void initState() {
     super.initState();
-    _initializeData();
+    _loadClientes();
   }
 
-  Future<void> _initializeData() async {
+  /// Carrega a lista de clientes ao abrir a tela/modal (força refresh).
+  Future<void> _loadClientes() async {
     try {
-      await _clienteService.initialize();
-      await _refreshClientes();
+      final clientes = await _clienteService.loadClientesParaSheet(
+          apenasNaoDeletados: false);
+      if (mounted) {
+        setState(() {
+          _clientes = clientes;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
-      print('Erro ao inicializar dados: $e');
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      print('Erro ao carregar clientes: $e');
+      if (mounted) {
+        setState(() {
+          _clientes = [];
+          _isLoading = false;
+        });
+      }
     }
   }
 
   Future<void> _refreshClientes() async {
-    try {
-      final clientes = await _clienteService.getClientesApi();
-      setState(() {
-        _clientes = clientes;
-      });
-    } catch (e) {
-      print('Erro ao buscar clientes: $e');
-    }
+    await _loadClientes();
   }
 
   Future<void> _salvarCliente() async {
@@ -89,9 +91,9 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
           // Mostrar sucesso
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Cliente cadastrado com sucesso!'),
-                backgroundColor: Colors.blue,
+              SnackBar(
+                content: const Text('Cliente cadastrado com sucesso!'),
+                backgroundColor: Theme.of(context).colorScheme.primary,
               ),
             );
           }
@@ -119,7 +121,7 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gerenciar Clientes'),
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -166,8 +168,8 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.blue, Colors.blueAccent],
+                gradient: LinearGradient(
+                  colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -304,7 +306,7 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
                   child: ElevatedButton(
                     onPressed: _salvarCliente,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -329,9 +331,9 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.blue, Colors.blueAccent],
+              colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -405,7 +407,7 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       child: ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: Colors.blue,
+                          backgroundColor: Theme.of(context).colorScheme.primary,
                           child: Text(
                             cliente.nomeCompleto.isNotEmpty
                                 ? cliente.nomeCompleto[0].toUpperCase()
@@ -493,10 +495,10 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
                                   await _refreshClientes();
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
+                                      SnackBar(
+                                        content: const Text(
                                             'Cliente excluído com sucesso!'),
-                                        backgroundColor: Colors.blue,
+                                        backgroundColor: Theme.of(context).colorScheme.primary,
                                       ),
                                     );
                                   }
@@ -537,10 +539,10 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: Colors.blue),
+        prefixIcon: Icon(icon, color: Theme.of(context).colorScheme.primary),
         border: const OutlineInputBorder(),
-        focusedBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.blue, width: 2),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2),
         ),
       ),
     );

@@ -425,6 +425,7 @@ class EventApi {
   final int tenant_id;
   final int status;
   final String? datetime_status;
+  final String? anexo_contract;
 
   EventApi({
     this.id = 0,
@@ -472,6 +473,7 @@ class EventApi {
     this.tenant_id = 0,
     this.status = 0,
     this.datetime_status,
+    this.anexo_contract,
   });
 
   Map<String, dynamic> toJson() {
@@ -479,13 +481,14 @@ class EventApi {
       'id': id,
       'id_client': id_client,
       'date_event': date_event,
-      'week_day': week_day,
+      'week_day': week_day ?? '',
       'hour_event': hour_event,
       'hour_end': hour_end,
       'birthday_person_one': birthday_person_one,
       'age_birthday_person_one': age_birthday_person_one,
-      'birthday_person_two': birthday_person_two,
+      'birthday_person_two': birthday_person_two ?? '',
       'age_birthday_person_two': age_birthday_person_two,
+      'anexo_contract': anexo_contract ?? '',
       'beer': beer,
       'beer_brand': beer_brand,
       'cake': cake,
@@ -571,6 +574,7 @@ class EventApi {
       tenant_id: json['tenant_id'] ?? 0,
       status: json['status'] ?? 0,
       datetime_status: json['datetime_status'],
+      anexo_contract: json['anexo_contract'],
     );
   }
 }
@@ -633,33 +637,34 @@ class UserApi {
     this.tenant_id = 0,
   });
 
+  /// Serializa para a API sem null: strings vazias e números zero (API exige todos os campos, primeira letra minúscula).
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'usuarioLogin': usuarioLogin,
-      'chaveDeAcesso': chaveDeAcesso,
-      'lastName': lastName,
-      'address': address,
-      'firstName': firstName,
-      'city': city,
-      'cpf': cpf,
-      'born': born,
-      'image': image,
-      'dooName': dooName,
-      'email': email,
-      'contact': contact,
-      'whatsapp': whatsapp,
-      'instagram': instagram,
-      'facebook': facebook,
-      'linkedin': linkedin,
+      'usuarioLogin': usuarioLogin ?? '',
+      'chaveDeAcesso': chaveDeAcesso ?? '',
+      'lastName': lastName ?? '',
+      'address': address ?? '',
+      'firstName': firstName ?? '',
+      'city': city ?? '',
+      'cpf': cpf ?? '',
+      'born': born ?? '',
+      'image': image ?? '',
+      'dooName': dooName ?? '',
+      'email': email ?? '',
+      'contact': contact ?? '',
+      'whatsapp': whatsapp ?? '',
+      'instagram': instagram ?? '',
+      'facebook': facebook ?? '',
+      'linkedin': linkedin ?? '',
       'userType': userType,
       'accountType': accountType,
       'userStatus': userStatus,
-      'dateTimeStatus': dateTimeStatus,
+      'dateTimeStatus': dateTimeStatus ?? '',
       'status': status,
       'id_enterprise': id_enterprise,
-      'cep': cep,
-      'neighborhood': neighborhood,
+      'cep': cep ?? '',
+      'neighborhood': neighborhood ?? '',
       'tenant_id': tenant_id,
     };
   }
@@ -725,6 +730,8 @@ class TransactionApi {
   final int id_enterprise;
   final double value;
   final int tenant_id;
+  /// Vincula a transação ao evento (custo do evento).
+  final int provider_id;
 
   TransactionApi({
     this.id = 0,
@@ -742,6 +749,7 @@ class TransactionApi {
     this.id_enterprise = 0,
     this.value = 0.0,
     this.tenant_id = 0,
+    this.provider_id = 0,
   });
 
   Map<String, dynamic> toJson() {
@@ -761,6 +769,7 @@ class TransactionApi {
       'id_enterprise': id_enterprise,
       'value': value,
       'tenant_id': tenant_id,
+      'provider_id': provider_id,
     };
   }
 
@@ -781,6 +790,7 @@ class TransactionApi {
       id_enterprise: json['id_enterprise'] ?? 0,
       value: (json['value'] ?? 0).toDouble(),
       tenant_id: json['tenant_id'] ?? 0,
+      provider_id: json['provider_id'] ?? 0,
     );
   }
 }

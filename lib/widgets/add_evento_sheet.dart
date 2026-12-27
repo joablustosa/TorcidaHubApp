@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../constants/app_colors.dart';
 import '../models/api_models.dart';
 import '../models/evento.dart';
 import '../services/cliente_service.dart';
@@ -12,6 +13,8 @@ class AddEventoSheet extends StatefulWidget {
   final Function(Evento)? onEventoSaved;
   final Function()? onRefresh;
   final Function()? onEventoUpdated;
+  /// Quando fornecido (ex.: painel web), usado em vez de Navigator.pop ao fechar.
+  final VoidCallback? onClose;
 
   const AddEventoSheet({
     super.key,
@@ -20,6 +23,7 @@ class AddEventoSheet extends StatefulWidget {
     this.onEventoSaved,
     this.onRefresh,
     this.onEventoUpdated,
+    this.onClose,
   });
 
   @override
@@ -131,26 +135,41 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
 
   Future<void> _loadClientes() async {
     try {
-      await _clienteService.initialize();
-      final clientes =
-          await _clienteService.getClientesApi(apenasNaoDeletados: true);
+      // Força carregamento da lista ao abrir o sheet (create ou edit)
+      List<UserApi> clientes =
+          await _clienteService.loadClientesParaSheet(apenasNaoDeletados: true);
+
+      // Em modo edição: garantir que o cliente do evento esteja na lista (para o autocomplete)
+      if (widget.evento != null &&
+          widget.evento!.id_client > 0 &&
+          !clientes.any((c) => c.id == widget.evento!.id_client)) {
+        final clienteEvento =
+            await _clienteService.getClienteById(widget.evento!.id_client);
+        if (clienteEvento != null) {
+          clientes = [clienteEvento, ...clientes];
+        }
+      }
+
+      if (!mounted) return;
       setState(() {
         _clientes = clientes;
         _isLoadingClientes = false;
-        // Se estiver em modo de edição, definir o cliente selecionado
+        // Se estiver em modo de edição, definir o cliente selecionado (sem lançar exceção)
         if (widget.evento != null && _clienteSelecionado == null) {
-          _clienteSelecionado = clientes.firstWhere(
-            (c) => c.id == widget.evento!.id_client,
-            orElse: () => clientes.first,
-          );
+          final encontrado =
+              clientes.where((c) => c.id == widget.evento!.id_client).toList();
+          _clienteSelecionado = encontrado.isEmpty ? null : encontrado.first;
         }
       });
       print('✅ Clientes carregados para select: ${_clientes.length}');
     } catch (e) {
       print('❌ Erro ao carregar clientes: $e');
-      setState(() {
-        _isLoadingClientes = false;
-      });
+      if (mounted) {
+        setState(() {
+          _clientes = [];
+          _isLoadingClientes = false;
+        });
+      }
     }
   }
 
@@ -192,12 +211,12 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Colors.blue,
+                          color: AppColors.primary,
                         ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: () => widget.onClose != null ? widget.onClose!() : Navigator.of(context).pop(),
                       ),
                     ],
                   ),
@@ -211,7 +230,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Seletor de cliente
+                        // Autocomplete de cliente (busca por nome, e-mail ou contato)
                         if (_isLoadingClientes)
                           const Center(
                             child: Padding(
@@ -219,32 +238,159 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                               child: CircularProgressIndicator(),
                             ),
                           )
-                        else
-                          DropdownButtonFormField<UserApi>(
-                            value: _clienteSelecionado,
-                            decoration: const InputDecoration(
-                              labelText: 'Cliente',
-                              border: OutlineInputBorder(),
-                              prefixIcon:
-                                  Icon(Icons.person, color: Colors.blue),
+                        else if (_clientes.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              'Nenhum cliente cadastrado. Cadastre um cliente primeiro.',
+                              style: TextStyle(color: Colors.grey[600], fontSize: 14),
                             ),
-                            hint: const Text('Selecione um cliente'),
-                            items: _clientes.map((cliente) {
-                              return DropdownMenuItem<UserApi>(
-                                value: cliente,
-                                child: Text(cliente.nomeCompleto),
-                              );
-                            }).toList(),
-                            onChanged: (UserApi? cliente) {
+                          )
+                        else
+                          Autocomplete<UserApi>(
+                            initialValue: _clienteSelecionado != null
+                                ? TextEditingValue(
+                                    text: _clienteSelecionado!.nomeCompleto,
+                                    selection: TextSelection.collapsed(
+                                        offset: _clienteSelecionado!.nomeCompleto.length),
+                                  )
+                                : const TextEditingValue(text: ''),
+                            displayStringForOption: (UserApi o) => o.nomeCompleto,
+                            optionsBuilder: (TextEditingValue value) {
+                              final term = value.text.trim().toLowerCase();
+                              if (term.isEmpty) {
+                                return _clientes.take(80);
+                              }
+                              return _clientes.where((c) {
+                                final nome = (c.nomeCompleto).toLowerCase();
+                                final email = (c.email ?? '').toLowerCase();
+                                final contato = (c.contact ?? '').toLowerCase();
+                                return nome.contains(term) ||
+                                    email.contains(term) ||
+                                    contato.contains(term);
+                              }).take(80);
+                            },
+                            onSelected: (UserApi? selection) {
                               setState(() {
-                                _clienteSelecionado = cliente;
+                                _clienteSelecionado = selection;
                               });
                             },
-                            validator: (value) {
-                              if (value == null) {
-                                return 'Por favor, selecione um cliente';
+                            fieldViewBuilder: (
+                              context,
+                              controller,
+                              focusNode,
+                              onFieldSubmitted,
+                            ) {
+                              if (_clienteSelecionado != null &&
+                                  controller.text != _clienteSelecionado!.nomeCompleto) {
+                                controller.text = _clienteSelecionado!.nomeCompleto;
+                                controller.selection = TextSelection.collapsed(
+                                    offset: controller.text.length);
                               }
-                              return null;
+                              return TextFormField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                decoration: const InputDecoration(
+                                  labelText: 'Cliente',
+                                  hintText: 'Digite para buscar um cliente',
+                                  border: OutlineInputBorder(),
+                                  prefixIcon: Icon(Icons.person_search, color: AppColors.primary),
+                                ),
+                                onChanged: (value) {
+                                  if (_clienteSelecionado != null &&
+                                      value != _clienteSelecionado!.nomeCompleto) {
+                                    setState(() => _clienteSelecionado = null);
+                                  }
+                                },
+                                validator: (_) {
+                                  if (_clienteSelecionado == null) {
+                                    return 'Por favor, selecione um cliente da lista';
+                                  }
+                                  return null;
+                                },
+                              );
+                            },
+                            optionsViewBuilder: (context, onSelected, options) {
+                              final list = options.toList();
+                              return Align(
+                                alignment: Alignment.topLeft,
+                                child: Material(
+                                  elevation: 4,
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: SizedBox(
+                                    width: MediaQuery.of(context).size.width - 32,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(maxHeight: 280),
+                                      child: list.isEmpty
+                                          ? Padding(
+                                              padding: const EdgeInsets.all(16),
+                                              child: Text(
+                                                'Nenhum cliente encontrado',
+                                                style: TextStyle(color: Colors.grey[600]),
+                                              ),
+                                            )
+                                          : ListView.builder(
+                                              padding: EdgeInsets.zero,
+                                              shrinkWrap: true,
+                                              itemCount: list.length,
+                                              itemBuilder: (context, index) {
+                                                final option = list[index];
+                                                return InkWell(
+                                                  onTap: () => onSelected(option),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(
+                                                        horizontal: 16, vertical: 12),
+                                                    child: Row(
+                                                      children: [
+                                                        CircleAvatar(
+                                                          radius: 18,
+                                                          backgroundColor: AppColors.primary.withOpacity(0.15),
+                                                          child: Text(
+                                                            option.nomeCompleto.isNotEmpty
+                                                                ? option.nomeCompleto[0].toUpperCase()
+                                                                : '?',
+                                                            style: const TextStyle(
+                                                              color: AppColors.primary,
+                                                              fontWeight: FontWeight.w600,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 12),
+                                                        Expanded(
+                                                          child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            children: [
+                                                              Text(
+                                                                option.nomeCompleto,
+                                                                style: const TextStyle(
+                                                                  fontWeight: FontWeight.w500,
+                                                                  fontSize: 15,
+                                                                ),
+                                                              ),
+                                                              if (option.email != null &&
+                                                                  option.email!.isNotEmpty)
+                                                                Text(
+                                                                  option.email!,
+                                                                  style: TextStyle(
+                                                                    color: Colors.grey[600],
+                                                                    fontSize: 13,
+                                                                  ),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                    ),
+                                  ),
+                                ),
+                              );
                             },
                           ),
                         const SizedBox(height: 16),
@@ -256,7 +402,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                               labelText: 'Endereço',
                               border: OutlineInputBorder(),
                               prefixIcon:
-                                  Icon(Icons.location_on, color: Colors.blue),
+                                  Icon(Icons.location_on, color: AppColors.primary),
                             ),
                             readOnly: true,
                             enabled: false,
@@ -270,7 +416,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                             labelText: 'Valor',
                             border: OutlineInputBorder(),
                             prefixIcon:
-                                Icon(Icons.attach_money, color: Colors.blue),
+                                Icon(Icons.attach_money, color: AppColors.primary),
                             prefixText: 'R\$ ',
                           ),
                           keyboardType:
@@ -293,7 +439,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                           decoration: const InputDecoration(
                             labelText: 'Nome do Aniversariante',
                             border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.person, color: Colors.blue),
+                            prefixIcon: Icon(Icons.person, color: AppColors.primary),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -303,7 +449,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                           decoration: const InputDecoration(
                             labelText: 'Idade do Aniversariante',
                             border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.cake, color: Colors.blue),
+                            prefixIcon: Icon(Icons.cake, color: AppColors.primary),
                           ),
                           keyboardType: TextInputType.number,
                           validator: (value) {
@@ -323,7 +469,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                             labelText: 'Sinal (Entrada)',
                             border: OutlineInputBorder(),
                             prefixIcon:
-                                Icon(Icons.payment, color: Colors.blue),
+                                Icon(Icons.payment, color: AppColors.primary),
                             prefixText: 'R\$ ',
                           ),
                           keyboardType:
@@ -345,7 +491,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                           decoration: const InputDecoration(
                             labelText: 'Forma de Pagamento',
                             border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.payment, color: Colors.blue),
+                            prefixIcon: Icon(Icons.payment, color: AppColors.primary),
                           ),
                           items: const [
                             DropdownMenuItem(
@@ -371,7 +517,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                             labelText: 'Pacote',
                             hintText: 'Digite o nome do pacote',
                             border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.inventory, color: Colors.blue),
+                            prefixIcon: Icon(Icons.inventory, color: AppColors.primary),
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -381,7 +527,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue,
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -425,7 +571,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                   child: Row(
                                     children: [
                                       const Icon(Icons.calendar_today,
-                                          color: Colors.blue),
+                                          color: AppColors.primary),
                                       const SizedBox(width: 12),
                                       Text(
                                         DateFormat('dd/MM/yyyy', 'pt_BR')
@@ -461,7 +607,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                   child: Row(
                                     children: [
                                       const Icon(Icons.access_time,
-                                          color: Colors.blue),
+                                          color: AppColors.primary),
                                       const SizedBox(width: 12),
                                       Text(
                                         _selectedTimeInicio.format(context),
@@ -481,7 +627,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue,
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -513,7 +659,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                   child: Row(
                                     children: [
                                       const Icon(Icons.calendar_today,
-                                          color: Colors.blue),
+                                          color: AppColors.primary),
                                       const SizedBox(width: 12),
                                       Text(
                                         DateFormat('dd/MM/yyyy', 'pt_BR')
@@ -549,7 +695,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                   child: Row(
                                     children: [
                                       const Icon(Icons.access_time,
-                                          color: Colors.blue),
+                                          color: AppColors.primary),
                                       const SizedBox(width: 12),
                                       Text(
                                         _selectedTimeFim.format(context),
@@ -586,7 +732,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                         child: OutlinedButton(
                           onPressed: _isSaving
                               ? null
-                              : () => Navigator.of(context).pop(),
+                              : () => widget.onClose != null ? widget.onClose!() : Navigator.of(context).pop(),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             side: const BorderSide(color: Colors.grey),
@@ -603,7 +749,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                         child: ElevatedButton(
                           onPressed: _isSaving ? null : _saveEvento,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
@@ -691,14 +837,18 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
       final eventoOriginal = widget.evento;
       final isEditing = eventoOriginal != null;
 
+      // Dia da semana da data do evento (nome em português)
+      final weekDayName = DateFormat('EEEE', 'pt_BR').format(dataHoraInicio);
+
       EventApi evento;
       if (isEditing) {
         // Modo de edição - manter dados originais
-        final original = eventoOriginal!;
+        final original = eventoOriginal;
         evento = EventApi(
           id: original.id,
           id_client: _clienteSelecionado!.id,
           date_event: dataHoraInicio.toIso8601String(),
+          week_day: weekDayName,
           hour_event: dataHoraInicio.toIso8601String(),
           hour_end: dataHoraFim.toIso8601String(),
           total: double.parse(_valorController.text.replaceAll(',', '.')),
@@ -712,8 +862,9 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
               ? _birthdayPersonOneController.text
               : '',
           age_birthday_person_one: ageBirthdayPersonOne,
-          birthday_person_two: eventoOriginal.birthday_person_two,
+          birthday_person_two: eventoOriginal.birthday_person_two ?? '',
           age_birthday_person_two: eventoOriginal.age_birthday_person_two,
+          anexo_contract: eventoOriginal.anexo_contract ?? '',
           beer_brand: eventoOriginal.beer_brand,
           cake: eventoOriginal.cake,
           filling: eventoOriginal.filling,
@@ -739,6 +890,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
           id: 0,
           id_client: _clienteSelecionado!.id,
           date_event: dataHoraInicio.toIso8601String(),
+          week_day: weekDayName,
           hour_event: dataHoraInicio.toIso8601String(),
           hour_end: dataHoraFim.toIso8601String(),
           total: double.parse(_valorController.text.replaceAll(',', '.')),
@@ -752,8 +904,9 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
               ? _birthdayPersonOneController.text
               : '',
           age_birthday_person_one: ageBirthdayPersonOne,
-          birthday_person_two: null,
+          birthday_person_two: '',
           age_birthday_person_two: 0,
+          anexo_contract: '',
           beer_brand: 'Escolher depois',
           cake: 'Escolher depois',
           filling: 'Escolher depois',
@@ -780,20 +933,24 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
       
       EventApi eventoAtualizado;
       if (isEditing) {
-        final original = eventoOriginal!;
+        final original = eventoOriginal;
         eventoAtualizado = await apiService.updateEvent(original.id, evento);
       } else {
         eventoAtualizado = await apiService.createEvent(evento);
       }
 
       if (mounted) {
-        Navigator.of(context).pop();
+        if (widget.onClose != null) {
+          widget.onClose!();
+        } else {
+          Navigator.of(context).pop();
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(isEditing 
                 ? 'Evento atualizado com sucesso!' 
                 : 'Evento adicionado com sucesso!'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.success,
           ),
         );
 

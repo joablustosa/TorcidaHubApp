@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'screens/admin/login_screen.dart';
 import 'screens/admin/home_screen.dart';
 import 'screens/client/client_home_screen.dart';
+import 'screens/admin/owner_visits_screen.dart';
 import 'services/auth_service.dart';
 
 void main() async {
@@ -98,7 +99,7 @@ class _AgendaDeFestaAppState extends State<AgendaDeFestaApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Doméstica +',
+      title: 'FestaPro',
       navigatorKey: _navigatorKey,
       localizationsDelegates: [
         GlobalMaterialLocalizations.delegate,
@@ -111,16 +112,39 @@ class _AgendaDeFestaAppState extends State<AgendaDeFestaApp> {
       ],
       locale: const Locale('pt', 'BR'),
       theme: ThemeData(
-        primarySwatch: Colors.blue,
-        primaryColor: Colors.blue,
+        useMaterial3: true,
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFF4B0082),
+          onPrimary: Colors.white,
+          secondary: Color(0xFFE91E63),
+          onSecondary: Colors.white,
+          surface: Colors.white,
+          onSurface: Colors.black87,
+          error: Color(0xFFC62828),
+          onError: Colors.white,
+        ),
         scaffoldBackgroundColor: Colors.white,
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.green,
+          backgroundColor: Color(0xFF4B0082),
           foregroundColor: Colors.white,
+          elevation: 0,
         ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
-          backgroundColor: Colors.green,
+          backgroundColor: Color(0xFFE91E63),
           foregroundColor: Colors.white,
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Color(0xFF4B0082),
+            foregroundColor: Colors.white,
+          ),
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Color(0xFF4B0082), width: 2),
+          ),
+          focusColor: Color(0xFF4B0082),
+          prefixIconColor: Color(0xFF4B0082),
         ),
       ),
       initialRoute: widget.authService.isAuthenticated ? _getInitialRoute() : '/login',
@@ -128,6 +152,7 @@ class _AgendaDeFestaAppState extends State<AgendaDeFestaApp> {
         '/login': (context) => const LoginScreen(),
         '/home': (context) => const HomeScreen(),
         '/client-home': (context) => const ClientHomeScreen(),
+        '/visits': (context) => const OwnerVisitsScreen(),
       },
     );
   }

@@ -27,7 +27,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     ),
     FAQItem(
       question: 'O app funciona para diferentes tipos de eventos?',
-      answer: 'Sim! O Agenda De Festas é ideal para empreendedores de eventos como buffet, estações de pipoca, open bar, fotografia, decoração e outros serviços de eventos.',
+      answer: 'Sim! O FestaPro é ideal para casas de festas e empreendedores de eventos como buffet, open bar, fotografia e decoração.',
     ),
     FAQItem(
       question: 'Como acompanhar o progresso de pagamento de um evento?',
@@ -48,7 +48,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ajuda e Suporte'),
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -75,8 +75,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.blue, Colors.blueAccent],
+                gradient: LinearGradient(
+                  colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -131,11 +131,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Icon(Icons.contact_support, color: Colors.blue),
+                        Icon(Icons.contact_support, color: Theme.of(context).colorScheme.primary),
                         SizedBox(width: 12),
                         Text(
                           'Contato Direto',
@@ -188,11 +188,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Icon(Icons.question_answer, color: Colors.blue),
+                        Icon(Icons.question_answer, color: Theme.of(context).colorScheme.primary),
                         SizedBox(width: 12),
                         Text(
                           'Perguntas Frequentes',
@@ -228,11 +228,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Icon(Icons.play_circle_outline, color: Colors.blue),
+                        Icon(Icons.play_circle_outline, color: Theme.of(context).colorScheme.primary),
                         SizedBox(width: 12),
                         Text(
                           'Tutoriais em Vídeo',
@@ -282,7 +282,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 icon: const Icon(Icons.feedback),
                 label: const Text('Enviar Feedback'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -299,7 +299,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
   Widget _buildContactOption(String title, String subtitle, IconData icon, VoidCallback onTap) {
     return ListTile(
-      leading: Icon(icon, color: Colors.blue),
+      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
       title: Text(title),
       subtitle: Text(subtitle),
       trailing: const Icon(Icons.arrow_forward_ios, color: Colors.grey),
@@ -309,7 +309,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
   Widget _buildFAQItem(FAQItem faq) {
     return ExpansionTile(
-      leading: const Icon(Icons.help_outline, color: Colors.blue),
+      leading: Icon(Icons.help_outline, color: Theme.of(context).colorScheme.primary),
       title: Text(
         faq.question,
         style: const TextStyle(fontWeight: FontWeight.w500),
@@ -335,10 +335,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         width: 48,
         height: 48,
         decoration: BoxDecoration(
-          color: Colors.blue.withOpacity(0.1),
+          color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, color: Colors.blue),
+        child: Icon(icon, color: Theme.of(context).colorScheme.primary),
       ),
       title: Text(title),
       subtitle: Text(subtitle),
@@ -352,7 +352,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               fontSize: 12,
             ),
           ),
-          const Icon(Icons.play_circle_outline, color: Colors.blue),
+          Icon(Icons.play_circle_outline, color: Theme.of(context).colorScheme.primary),
         ],
       ),
       onTap: () => _showTutorialDialog(title),

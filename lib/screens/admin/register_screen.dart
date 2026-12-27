@@ -32,11 +32,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Colors.blue, Colors.blueAccent],
+            colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
           ),
         ),
         child: SafeArea(
@@ -70,18 +70,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 width: 100,
                                 height: 100,
                                 child: Image.asset(
-                                  'assets/logoDmais.png',
+                                  'assets/logo_festapro.png',
                                   width: 100,
                                   height: 100,
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              const Text(
-                                'Agenda De Festas',
+                              Text(
+                                'FestaPro',
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -104,14 +104,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           decoration: InputDecoration(
                             labelText: 'Nome Completo',
                             prefixIcon:
-                                const Icon(Icons.person, color: Colors.blue),
+                                Icon(Icons.person, color: Theme.of(context).colorScheme.primary),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                  color: Colors.blue, width: 2),
+                              borderSide: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
                           ),
                           validator: (value) {
@@ -134,14 +134,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           decoration: InputDecoration(
                             labelText: 'E-mail',
                             prefixIcon:
-                                const Icon(Icons.email, color: Colors.blue),
+                                Icon(Icons.email, color: Theme.of(context).colorScheme.primary),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                  color: Colors.blue, width: 2),
+                              borderSide: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
                           ),
                           validator: (value) {
@@ -164,14 +164,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           decoration: InputDecoration(
                             labelText: 'Telefone',
                             prefixIcon:
-                                const Icon(Icons.phone, color: Colors.blue),
+                                Icon(Icons.phone, color: Theme.of(context).colorScheme.primary),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                  color: Colors.blue, width: 2),
+                              borderSide: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
                           ),
                           validator: (value) {
@@ -194,7 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           decoration: InputDecoration(
                             labelText: 'Senha',
                             prefixIcon:
-                                const Icon(Icons.lock, color: Colors.blue),
+                                Icon(Icons.lock, color: Theme.of(context).colorScheme.primary),
                             suffixIcon: IconButton(
                               icon: Icon(
                                 _obscurePassword
@@ -213,8 +213,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                  color: Colors.blue, width: 2),
+                              borderSide: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
                           ),
                           validator: (value) {
@@ -236,8 +236,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           obscureText: _obscureConfirmPassword,
                           decoration: InputDecoration(
                             labelText: 'Confirmar Senha',
-                            prefixIcon: const Icon(Icons.lock_outline,
-                                color: Colors.blue),
+                            prefixIcon: Icon(Icons.lock_outline,
+                                color: Theme.of(context).colorScheme.primary),
                             suffixIcon: IconButton(
                               icon: Icon(
                                 _obscureConfirmPassword
@@ -257,8 +257,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                  color: Colors.blue, width: 2),
+                              borderSide: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
                           ),
                           validator: (value) {
@@ -281,7 +281,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _fazerCadastro,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue,
+                              backgroundColor: Theme.of(context).colorScheme.primary,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -314,10 +314,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           onPressed: () {
                             Navigator.of(context).pop();
                           },
-                          child: const Text(
+                          child: Text(
                             'Já tem uma conta? Entrar',
                             style: TextStyle(
-                              color: Colors.blue,
+                              color: Theme.of(context).colorScheme.primary,
                               fontSize: 14,
                             ),
                           ),
@@ -359,9 +359,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Cadastro realizado com sucesso!'),
-              backgroundColor: Colors.green,
+              backgroundColor: Theme.of(context).colorScheme.primary,
             ),
           );
 

@@ -14,6 +14,174 @@ class EventPaymentsScreen extends StatefulWidget {
     required this.evento,
   });
 
+  /// Abre o diálogo de adicionar pagamento (usado pelo sheet de detalhes do evento).
+  static Future<void> openAddPaymentDialog(
+      BuildContext context, EventApi evento) async {
+    final dataController = TextEditingController();
+    final valorController = TextEditingController(text: '0');
+    final formaPagamentoController = TextEditingController();
+    final observacaoController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    DateTime? selectedDate;
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Adicionar pagamento'),
+        content: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: dataController,
+                  decoration: const InputDecoration(
+                    labelText: 'Data *',
+                    hintText: 'dd/mm/aaaa',
+                    prefixIcon: Icon(Icons.calendar_today),
+                    border: OutlineInputBorder(),
+                  ),
+                  readOnly: true,
+                  onTap: () async {
+                    final date = await showDatePicker(
+                      context: dialogContext,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                      locale: const Locale('pt', 'BR'),
+                    );
+                    if (date != null) {
+                      selectedDate = date;
+                      dataController.text =
+                          '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+                    }
+                  },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Por favor, selecione a data';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: valorController,
+                  decoration: const InputDecoration(
+                    labelText: 'Valor *',
+                    hintText: '0,00',
+                    prefixIcon: Icon(Icons.attach_money),
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Por favor, insira o valor';
+                    }
+                    final valor = double.tryParse(value.replaceAll(',', '.'));
+                    if (valor == null || valor <= 0) {
+                      return 'Por favor, insira um valor válido';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: formaPagamentoController,
+                  decoration: const InputDecoration(
+                    labelText: 'Forma de pagamento *',
+                    hintText: 'Ex: Dinheiro, PIX',
+                    prefixIcon: Icon(Icons.payment),
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Por favor, insira a forma de pagamento';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: observacaoController,
+                  decoration: const InputDecoration(
+                    labelText: 'Observação',
+                    hintText: 'Parcela, etc.',
+                    prefixIcon: Icon(Icons.note),
+                    border: OutlineInputBorder(),
+                  ),
+                  maxLines: 2,
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              if (formKey.currentState!.validate()) {
+                if (selectedDate == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Por favor, selecione a data'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
+                final valor =
+                    double.parse(valorController.text.replaceAll(',', '.'));
+                final payment = PaymentEventApi(
+                  id_event: evento.id,
+                  value: valor,
+                  payment_method: formaPagamentoController.text,
+                  description: observacaoController.text.isNotEmpty
+                      ? observacaoController.text
+                      : formaPagamentoController.text,
+                  date_vigency: selectedDate!.toIso8601String(),
+                  date_payment: selectedDate!.toIso8601String(),
+                );
+                try {
+                  final apiService = ApiService();
+                  await apiService.initialize();
+                  await apiService.createPaymentEvent(payment);
+                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Pagamento adicionado com sucesso!'),
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Erro ao adicionar pagamento: $e'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: const Text('Salvar'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   State<EventPaymentsScreen> createState() => _EventPaymentsScreenState();
 }
@@ -130,9 +298,9 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
 
         if (sucesso && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Evento deletado com sucesso!'),
-              backgroundColor: Colors.green,
+              backgroundColor: Theme.of(context).colorScheme.primary,
             ),
           );
           Navigator.of(context).pop(true); // Retorna true para indicar que foi deletado
@@ -314,9 +482,9 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
                   await _loadData();
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text('Pagamento adicionado com sucesso!'),
-                        backgroundColor: Colors.green,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
                       ),
                     );
                   }
@@ -335,7 +503,7 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
             icon: const Icon(Icons.add),
             label: const Text('Salvar'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
+              backgroundColor: Theme.of(context).colorScheme.primary,
               foregroundColor: Colors.white,
             ),
           ),
@@ -349,7 +517,7 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pagamentos do Evento'),
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         actions: [
           PopupMenuButton<String>(
@@ -362,13 +530,13 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
               }
             },
             itemBuilder: (BuildContext context) => [
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'edit',
                 child: Row(
                   children: [
-                    Icon(Icons.edit, color: Colors.blue),
-                    SizedBox(width: 8),
-                    Text('Editar'),
+                    Icon(Icons.edit, color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(width: 8),
+                    const Text('Editar'),
                   ],
                 ),
               ),
@@ -395,8 +563,8 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Colors.blue, Colors.blueAccent],
+                    gradient: LinearGradient(
+                      colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -528,7 +696,7 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
                               child: ListTile(
                                 contentPadding: const EdgeInsets.all(16),
                                 leading: CircleAvatar(
-                                  backgroundColor: Colors.green,
+                                  backgroundColor: Theme.of(context).colorScheme.primary,
                                   child: const Icon(
                                     Icons.payments,
                                     color: Colors.white,
@@ -553,10 +721,10 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
                                     : null,
                                 trailing: Text(
                                   'R\$ ${movimentacao.valor.toStringAsFixed(2)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
-                                    color: Colors.green,
+                                    color: Theme.of(context).colorScheme.primary,
                                   ),
                                 ),
                               ),
@@ -568,7 +736,7 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
             ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddPaymentDialog,
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         icon: const Icon(Icons.add),
         label: const Text('Adicionar Pagamento'),
       ),

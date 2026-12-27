@@ -20,8 +20,25 @@ class AgendaNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
-        backgroundColor: Colors.green,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/logoDmais.png',
+              height: 32,
+              width: 32,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         leading: showBackButton
             ? IconButton(
@@ -65,7 +82,7 @@ class AgendaFloatingButton extends StatelessWidget {
       onPressed: onPressed ?? () {
         Navigator.of(context).popUntil((route) => route.isFirst);
       },
-      backgroundColor: Colors.green,
+      backgroundColor: Theme.of(context).colorScheme.primary,
       child: const Icon(Icons.calendar_today, color: Colors.white),
       tooltip: tooltip,
     );

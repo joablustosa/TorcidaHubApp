@@ -75,6 +75,16 @@ class ClienteService {
     }
   }
 
+  /// Carrega a lista de clientes forçando refresh (para o sheet de criar/editar evento).
+  /// Garante que a lista esteja atualizada ao abrir o sheet.
+  Future<List<UserApi>> loadClientesParaSheet(
+      {bool apenasNaoDeletados = true}) async {
+    await _apiService.initialize();
+    await _refreshClientes();
+    _isInitialized = true;
+    return getClientesApi(apenasNaoDeletados: apenasNaoDeletados);
+  }
+
   // Obter todos os clientes da API (agora são Users com userType=2)
   Future<List<UserApi>> getClientesApi(
       {bool apenasNaoDeletados = false}) async {

@@ -45,7 +45,8 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
       
       // Buscar eventos do cliente
       final eventos = await _apiService.getEvents();
-      final eventoDoCliente = eventos.where((e) => e.id_client == userId).firstOrNull;
+      final listaEventos = eventos.where((e) => e.id_client == userId).toList();
+      final eventoDoCliente = listaEventos.isEmpty ? null : listaEventos.first;
 
       // Buscar WhatsApp da casa de festas através do tenant
       String? whatsapp;
@@ -115,7 +116,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
             color: Colors.white,
           ),
         ),
-        backgroundColor: Colors.green,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         elevation: 0,
       ),
       body: RefreshIndicator(
@@ -146,9 +147,9 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.green, Colors.greenAccent],
+          colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -166,10 +167,10 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
                       height: 100,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
-                        return const Icon(Icons.person, size: 50, color: Colors.green);
+                        return Icon(Icons.person, size: 50, color: Theme.of(context).colorScheme.primary);
                       },
                     )
-                  : const Icon(Icons.person, size: 50, color: Colors.green),
+                  : Icon(Icons.person, size: 50, color: Theme.of(context).colorScheme.primary),
             ),
           ),
           const SizedBox(height: 16),
@@ -240,7 +241,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
   Widget _buildProfileInfo(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, color: Colors.green, size: 24),
+        Icon(icon, color: Theme.of(context).colorScheme.primary, size: 24),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -296,10 +297,10 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
+                    color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.chat_bubble, color: Colors.blue, size: 28),
+                  child: Icon(Icons.chat_bubble, color: Theme.of(context).colorScheme.primary, size: 28),
                 ),
                 const SizedBox(width: 16),
                 const Expanded(
@@ -395,10 +396,10 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.green.withOpacity(0.1),
+                          color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.check_circle, color: Colors.green, size: 24),
+                        child: Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary, size: 24),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -535,9 +536,9 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
 
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text('Logout realizado com sucesso!'),
-                      backgroundColor: Colors.green,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                     ),
                   );
 

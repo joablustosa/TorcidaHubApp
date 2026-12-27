@@ -14,7 +14,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Privacidade e Segurança'),
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -41,8 +41,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.blue, Colors.blueAccent],
+                gradient: LinearGradient(
+                  colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -182,7 +182,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(icon, color: Colors.blue, size: 24),
+                Icon(icon, color: Theme.of(context).colorScheme.primary, size: 24),
                 const SizedBox(width: 12),
                 Text(
                   title,
@@ -206,7 +206,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
     required IconData icon,
   }) {
     return ListTile(
-      leading: Icon(icon, color: Colors.blue),
+      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
       title: Text(
         title,
         style: const TextStyle(

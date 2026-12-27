@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import '../../models/api_models.dart';
 import '../../services/cliente_service.dart';
 import '../../services/evento_service.dart';
-import 'event_payments_screen.dart';
+import '../../widgets/evento_detail_sheet.dart';
 import '../../widgets/add_evento_sheet.dart';
 
 class DayDetailsScreen extends StatefulWidget {
@@ -25,6 +25,7 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
   final ClienteService _clienteService = ClienteService();
   final EventoService _eventoService = EventoService();
   List<UserApi> _clientes = [];
+  final Map<int, String> _clienteNomesPorId = {};
   bool _isLoading = false;
 
   @override
@@ -74,7 +75,8 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
       final cliente = _clientes.firstWhere((c) => c.id == clienteId);
       return cliente.nomeCompleto;
     } catch (e) {
-      return 'Cliente #$clienteId';
+      final nome = _clienteNomesPorId[clienteId];
+      return nome != null && nome.isNotEmpty ? nome : 'Cliente #$clienteId';
     }
   }
 
@@ -101,6 +103,8 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
         _isLoading = false;
       });
 
+      await _carregarNomesClientesFaltantes();
+
       print(
           'Eventos carregados da API para ${widget.selectedDay}: ${_eventos.length} encontrados');
     } catch (e) {
@@ -116,6 +120,29 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
         ),
       );
     }
+  }
+
+  /// Carrega nome do cliente por ID para eventos cujo cliente não está em _clientes.
+  Future<void> _carregarNomesClientesFaltantes() async {
+    final idsEventos = _eventos.map((e) => e.id_client).where((id) => id > 0).toSet();
+    final idsNaLista = _clientes.map((c) => c.id).toSet();
+    final idsFaltantes = idsEventos.difference(idsNaLista);
+    if (idsFaltantes.isEmpty) return;
+    try {
+      await _clienteService.initialize();
+      final Map<int, String> nomes = {};
+      for (final id in idsFaltantes) {
+        final cliente = await _clienteService.getClienteById(id);
+        if (cliente != null && cliente.nomeCompleto.isNotEmpty) {
+          nomes[id] = cliente.nomeCompleto;
+        }
+      }
+      if (mounted && nomes.isNotEmpty) {
+        setState(() {
+          _clienteNomesPorId.addAll(nomes);
+        });
+      }
+    } catch (_) {}
   }
 
   void _showAddEventoDialog() {
@@ -140,7 +167,7 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
         title: Text(
           DateFormat('dd/MM/yyyy', 'pt_BR').format(widget.selectedDay),
         ),
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -172,9 +199,9 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Colors.blue, Colors.blueAccent],
+                colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -228,13 +255,13 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
           // Lista de eventos
           Expanded(
             child: _isLoading
-                ? const Center(
+                ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         CircularProgressIndicator(
                           valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.blue),
+                              AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.primary),
                         ),
                         SizedBox(height: 16),
                         Text(
@@ -285,20 +312,12 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
                             margin: const EdgeInsets.only(bottom: 12),
                             child: InkWell(
                               onTap: () {
-                                // Evento já é EventApi
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => EventPaymentsScreen(
-                                      evento: evento,
-                                    ),
-                                  ),
-                                );
+                                showEventoDetailSheet(context, evento);
                               },
                               child: ListTile(
                                 leading: CircleAvatar(
                                   backgroundColor: (evento.status == 1)
-                                      ? Colors.blue
+                                      ? Theme.of(context).colorScheme.primary
                                       : Colors.grey,
                                   child: ClipOval(
                                     child: Image.asset(
@@ -310,13 +329,14 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
                                   ),
                                 ),
                                 title: Text(
-                                  _getClienteNome(evento.id_client),
+                                  '${_getClienteNome(evento.id_client)} · ${_formatCurrency(evento.total)}',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w500,
                                     decoration: (evento.status == 1)
                                         ? TextDecoration.lineThrough
                                         : null,
                                   ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 subtitle: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,29 +369,14 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
                                       'Toque para ver detalhes e pagamentos',
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: Colors.blue[600],
+                                        color: Theme.of(context).colorScheme.primary,
                                         fontStyle: FontStyle.italic,
                                       ),
                                     ),
                                   ],
                                 ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _formatCurrency(evento.total),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: (evento.status == 1)
-                                            ? Colors.grey
-                                            : Colors.blue,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    const Icon(Icons.arrow_forward_ios,
-                                        size: 16, color: Colors.grey),
-                                  ],
-                                ),
+                                trailing: Icon(Icons.arrow_forward_ios,
+                                    size: 16, color: Colors.grey),
                               ),
                             ),
                           );
@@ -382,7 +387,7 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddEventoDialog,
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         child: const Icon(Icons.add, color: Colors.white),
       ),
     );
@@ -621,7 +626,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
             }
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blue,
+            backgroundColor: Theme.of(context).colorScheme.primary,
             foregroundColor: Colors.white,
           ),
           child: const Text('Confirmar'),

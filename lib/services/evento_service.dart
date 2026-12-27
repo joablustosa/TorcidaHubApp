@@ -88,7 +88,8 @@ class EventoService {
 
   Future<Evento?> getEventoById(int id) async {
     try {
-      final local = _eventos.where((l) => l.id == id).firstOrNull;
+      final list = _eventos.where((l) => l.id == id).toList();
+      final local = list.isEmpty ? null : list.first;
       if (local != null) {
         return local;
       }

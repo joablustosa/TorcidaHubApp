@@ -42,7 +42,8 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
 
       // Buscar eventos do cliente
       final eventos = await _apiService.getEvents();
-      final eventoDoCliente = eventos.where((e) => e.id_client == userId).firstOrNull;
+      final listaEventos = eventos.where((e) => e.id_client == userId).toList();
+      final eventoDoCliente = listaEventos.isEmpty ? null : listaEventos.first;
 
       if (eventoDoCliente != null) {
         setState(() {
@@ -108,7 +109,7 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
             color: Colors.white,
           ),
         ),
-        backgroundColor: Colors.green,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         elevation: 0,
       ),
       body: RefreshIndicator(
@@ -170,8 +171,8 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          gradient: const LinearGradient(
-            colors: [Colors.green, Colors.greenAccent],
+          gradient: LinearGradient(
+            colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -285,7 +286,7 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
     // Cores para os cards de promoções
     final cores = [
       Colors.purple,
-      Colors.blue,
+      Theme.of(context).colorScheme.primary,
       Colors.orange,
       Colors.pink,
       Colors.teal,
@@ -451,7 +452,7 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
   Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, color: Colors.green, size: 24),
+        Icon(icon, color: Theme.of(context).colorScheme.primary, size: 24),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -503,9 +504,9 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Extra adicionado com sucesso! Aguarde aprovação da equipe.'),
-            backgroundColor: Colors.green,
+            backgroundColor: Theme.of(context).colorScheme.primary,
           ),
         );
       }
@@ -567,7 +568,7 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
                 await _adicionarExtraAoEvento(extra);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
+                backgroundColor: Theme.of(context).colorScheme.primary,
                 foregroundColor: Colors.white,
               ),
               child: const Text('Confirmar'),

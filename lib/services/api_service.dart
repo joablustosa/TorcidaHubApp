@@ -30,8 +30,10 @@ String? fmtLocalOrNull(dynamic v, {bool withFraction = false}) {
 }
 
 class ApiService {
-  static const String _baseUrl =
-      'https://festaproapi-b3gtbuaegjbucyap.canadacentral-01.azurewebsites.net';
+  static const String _baseUrl = String.fromEnvironment(
+    'API_BASE',
+    defaultValue: 'https://festaproapi-b3gtbuaegjbucyap.canadacentral-01.azurewebsites.net',
+  );
 
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
@@ -66,6 +68,16 @@ class ApiService {
       await initialize();
     } else {
       print('✅ Já está inicializado');
+    }
+  }
+
+  /// Garante que o mapa de usuário não tenha null: strings vazias e números zero (API exige todos os campos).
+  void _removeNullsFromUserMap(Map<String, dynamic> map) {
+    const numericKeys = {'id', 'userType', 'accountType', 'userStatus', 'status', 'id_enterprise', 'tenant_id'};
+    for (final key in map.keys.toList()) {
+      if (map[key] == null) {
+        map[key] = numericKeys.contains(key) ? 0 : '';
+      }
     }
   }
 
@@ -497,17 +509,28 @@ class ApiService {
 
   // CLIENTES - Removidos (agora usar getUsers com userType=2)
 
-  // Teste de conectividade com a API
+  // Teste de conectividade com a API (envia Bearer token quando autenticado)
   Future<bool> testConnection() async {
     try {
       print('🧪 === TESTE DE CONECTIVIDADE ===');
       print('URL base: $_baseUrl');
 
-      // Fazer uma requisição simples para verificar se a API está respondendo
       final url = '$_baseUrl/api/Users/v1';
       print('📡 Testando endpoint: $url');
 
-      final response = await http.get(Uri.parse(url));
+      Map<String, String>? headers;
+      if (_authService.isAuthenticated) {
+        try {
+          headers = _authService.getAuthHeaders();
+        } catch (_) {
+          headers = null;
+        }
+      }
+
+      final response = await http.get(
+        Uri.parse(url),
+        headers: headers ?? {'Accept': 'application/json'},
+      );
       print('📥 Resposta recebida: ${response.statusCode}');
       print('Body: ${response.body}');
 
@@ -802,7 +825,7 @@ class ApiService {
       }
 
       print('📤 Dados para atualização: $eventData');
-      final response = await put('/api/Events/v1/$id', eventData);
+      final response = await put('/api/Events/v1', eventData);
       print('✅ Evento atualizado: $response');
 
       return EventApi.fromJson(Map<String, dynamic>.from(response));
@@ -905,6 +928,7 @@ class ApiService {
       userData['status'] = userData['status'] ?? 0;
       userData['userStatus'] = userData['userStatus'] ?? 0;
       userData['dateTimeStatus'] = DateTime.now().toIso8601String();
+      _removeNullsFromUserMap(userData);
 
       print('📤 Usuário completo para envio: $userData');
       final response = await post('/api/Users/v1', userData);
@@ -931,6 +955,7 @@ class ApiService {
       if (userData['id_enterprise'] == null || userData['id_enterprise'] == 0) {
         userData['id_enterprise'] = _authService.idEnterprise ?? 0;
       }
+      _removeNullsFromUserMap(userData);
 
       print('📤 Dados para atualização: $userData');
       final response = await put('/api/Users/v1/$id', userData);
@@ -1131,5 +1156,22 @@ class ApiService {
       print('❌ Erro ao atualizar pagamento: $e');
       throw Exception('Erro ao atualizar pagamento: $e');
     }
+  }
+
+  Future<List<dynamic>> getOwnerVisits() async {
+    final response = await get('/api/CompanySite/v1/gestao/visits');
+    if (response is List) return response;
+    return [];
+  }
+
+  Future<void> confirmOwnerVisit(int visitId) async {
+    await put('/api/CompanySite/v1/gestao/visits/$visitId/status/1', {});
+  }
+
+  Future<Map<String, dynamic>> getPlatformAccess() async {
+    final response = await get('/api/Platform/v1/access');
+    if (response is Map<String, dynamic>) return response;
+    if (response is Map) return Map<String, dynamic>.from(response);
+    return {};
   }
 }

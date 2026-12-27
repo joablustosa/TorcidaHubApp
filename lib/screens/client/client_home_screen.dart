@@ -44,7 +44,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
               onPressed: () {
                 // Pode adicionar ação específica para "Minha Festa"
               },
-              backgroundColor: Colors.green,
+              backgroundColor: Theme.of(context).colorScheme.primary,
               child: const Icon(Icons.event, color: Colors.white),
             )
           : null,
@@ -66,7 +66,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.green : Colors.transparent,
+            color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -107,14 +107,14 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
         children: [
           Icon(
             icon,
-            color: isSelected ? Colors.green : Colors.grey,
+            color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey,
             size: 20,
           ),
           const SizedBox(height: 2),
           Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.green : Colors.grey,
+              color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey,
               fontSize: 10,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             ),

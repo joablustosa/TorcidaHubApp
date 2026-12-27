@@ -172,9 +172,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           await _carregarDados();
 
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Pagamento excluído com sucesso!'),
-              backgroundColor: Colors.blue,
+              backgroundColor: Theme.of(context).colorScheme.primary,
             ),
           );
         }
@@ -208,7 +208,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pagamentos'),
-        backgroundColor: Colors.blue,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -230,12 +230,12 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                    valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.primary),
                   ),
                   SizedBox(height: 16),
                   Text(
@@ -255,8 +255,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Colors.blue, Colors.blueAccent],
+                      gradient: LinearGradient(
+                        colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -301,7 +301,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                           'Este Mês',
                           _formatCurrency(esteMesPago),
                           Icons.calendar_today,
-                          Colors.blue,
+                          Theme.of(context).colorScheme.primary,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -310,7 +310,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                           'Total Pago',
                           '${_eventosPagas.length}',
                           Icons.check_circle,
-                          Colors.green,
+                          Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ],
@@ -339,7 +339,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                           padding: const EdgeInsets.all(16),
                           child: Row(
                             children: [
-                              const Icon(Icons.history, color: Colors.blue),
+                              Icon(Icons.history, color: Theme.of(context).colorScheme.primary),
                               const SizedBox(width: 12),
                               const Text(
                                 'Eventos Pagas',
@@ -465,7 +465,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: Colors.green,
+            backgroundColor: Theme.of(context).colorScheme.primary,
             child: ClipOval(
               child: Image.asset(
                 'assets/icon.png',
@@ -535,9 +535,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             children: [
                 Text(
                   _formatCurrency(evento.total),
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: Colors.green,
+                  color: Theme.of(context).colorScheme.primary,
                   fontSize: 16,
                 ),
               ),
@@ -545,13 +545,13 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.green.withOpacity(0.1),
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
+                child: Text(
                   'Pago',
                   style: TextStyle(
-                    color: Colors.green,
+                    color: Theme.of(context).colorScheme.primary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),

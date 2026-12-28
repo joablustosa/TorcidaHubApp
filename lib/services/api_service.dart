@@ -570,8 +570,13 @@ class ApiService {
       print('📤 Usuário completo para envio: ${usuarioCompleto.toJson()}');
 
       // Fazer POST sem autenticação (cadastro público)
-      final response = await post('/api/Users/v1', usuarioCompleto.toJson(),
-          requireAuth: false);
+      final response = await post('/api/Users/v1', {
+        'usuarioLogin': usuario.email,
+        'email': usuario.email,
+        'chaveDeAcesso': usuario.senha,
+        'firstName': usuario.nome,
+        'contact': usuario.telefone,
+      }, requireAuth: false);
       print('📥 Resposta da API: $response');
 
       final usuarioCriado =

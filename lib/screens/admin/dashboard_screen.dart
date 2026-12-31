@@ -7,6 +7,7 @@ import '../../services/cliente_service.dart';
 import '../../services/evento_service.dart';
 import '../../services/api_service.dart';
 import '../../widgets/evento_detail_sheet.dart';
+import '../../constants/app_colors.dart';
 
 enum DashboardFilter { todos, esteMes, estaSemana }
 
@@ -415,13 +416,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'Recebido',
         _formatCurrency(_totalRecebido),
         Icons.payments_rounded,
-        theme.colorScheme.secondary,
+        AppColors.success,
       ),
       _SummaryCardData(
         'A receber',
         _formatCurrency(pendingValue),
         Icons.pending_actions_rounded,
-        Colors.orange,
+        AppColors.warning,
       ),
       _SummaryCardData(
         'Eventos',
@@ -633,7 +634,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       nf.format(_totalCusto),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: Colors.orange,
+                        color: AppColors.warning,
                       ),
                     ),
                   ],
@@ -654,7 +655,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       nf.format(_lucroTemporario),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: _lucroTemporario >= 0 ? Colors.green : Colors.red,
+                        color: _lucroTemporario >= 0 ? AppColors.success : Colors.red,
                       ),
                     ),
                   ],

@@ -40,7 +40,7 @@ class UsuarioService {
 
   Future<List<UsuarioApi>> getUsuarios() async {
     try {
-      final response = await _apiService.get('/api/Users/v1');
+      final response = await _apiService.get('/api/Users/v1/Contacts');
 
       if (response is List) {
         return response
@@ -66,16 +66,9 @@ class UsuarioService {
     }
   }
 
-  Future<UsuarioApi> updateUsuario(int id, UsuarioApi usuario,
-      {bool manterSenha = false}) async {
+  Future<UsuarioApi> updateUsuario(int id, UsuarioApi usuario) async {
     try {
-      UsuarioApi usuarioParaEnviar = usuario;
-      if (manterSenha && _usuarioAtual != null && _usuarioAtual!.id == id) {
-        // Manter a senha atual se não foi fornecida
-        usuarioParaEnviar = usuario.copyWith(senha: _usuarioAtual!.senha);
-      }
-
-      final response = await _apiService.updateUsuario(id, usuarioParaEnviar);
+      final response = await _apiService.updateUsuario(id, usuario);
 
       if (_usuarioAtual?.id == id) {
         _usuarioAtual = response;

@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import '../../models/api_models.dart';
 import '../../services/evento_service.dart';
 import '../../services/cliente_service.dart';
+import '../../widgets/cliente_endereco_text.dart';
+import '../../widgets/brand_logo.dart';
 
 class PaymentsScreen extends StatefulWidget {
   const PaymentsScreen({super.key});
@@ -71,16 +73,6 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       return cliente.nomeCompleto;
     } catch (e) {
       return 'Cliente ID: $clienteId';
-    }
-  }
-
-  // Obter endereço do cliente pelo ID
-  String _getEnderecoCliente(int clienteId) {
-    try {
-      final cliente = _clientes.firstWhere((c) => c.id == clienteId);
-      return cliente.address ?? 'Endereço não disponível';
-    } catch (e) {
-      return 'Endereço não disponível';
     }
   }
 
@@ -466,9 +458,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         children: [
           CircleAvatar(
             backgroundColor: Theme.of(context).colorScheme.primary,
-            child: ClipOval(
-              child: Image.asset(
-                'assets/icon.png',
+            child: const ClipOval(
+              child: BrandLogo(
+                variant: BrandLogoVariant.iconSquare,
                 width: 40,
                 height: 40,
                 fit: BoxFit.cover,
@@ -503,8 +495,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                     const Icon(Icons.location_on, size: 16, color: Colors.grey),
                     const SizedBox(width: 4),
                     Expanded(
-                      child: Text(
-                        _getEnderecoCliente(evento.id_client),
+                      child: ClienteEnderecoText(
+                        clienteId: evento.id_client,
+                        fallback: 'Endereço não disponível',
                         style: TextStyle(
                           color: Colors.grey[600],
                           fontSize: 14,

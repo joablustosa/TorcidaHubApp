@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
+import '../widgets/brand_logo.dart';
 
 /// Barra lateral no estilo Google Agenda para layout web.
 class WebAgendaSidebar extends StatelessWidget {
@@ -63,24 +64,15 @@ class WebAgendaSidebar extends StatelessWidget {
                       constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                     ),
                     const SizedBox(width: 8),
-                    SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: Image.asset(
-                        'assets/logo_festapro.png',
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        'FestaPro',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w500,
-                          color: textColor,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: BrandLogo(
+                          variant: isDark
+                              ? BrandLogoVariant.onDark
+                              : BrandLogoVariant.onLight,
+                          height: 34,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],

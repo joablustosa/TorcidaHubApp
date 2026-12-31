@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../widgets/brand_logo.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const String appName = 'FestaPro';
+  static const String appName = 'Festa Pro';
   static const String version = '1.0.0';
 
   @override
@@ -34,23 +35,8 @@ class AboutScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.asset(
-                          'assets/icon.png',
-                          width: 100,
-                          height: 100,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+                      const BrandLogo(width: 220),
                       const SizedBox(height: 16),
-                      Text(
-                        appName,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
                       Text(
                         'Versão $version',
                         style: TextStyle(
@@ -70,7 +56,7 @@ class AboutScreen extends StatelessWidget {
               [
                 _buildInfoTile(
                   context,
-                  'FestaPro: agenda, clientes, visitas e gestão da casa de festas.',
+                  '$appName: agenda, clientes, visitas e gestão da casa de festas.',
                   Icons.event,
                 ),
                 _buildInfoTile(

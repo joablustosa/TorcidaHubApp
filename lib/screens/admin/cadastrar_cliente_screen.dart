@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/api_models.dart';
 import '../../services/cliente_service.dart';
+import '../../widgets/cliente_endereco_text.dart';
 
 class CadastrarClienteScreen extends StatefulWidget {
   const CadastrarClienteScreen({super.key});
@@ -65,7 +66,6 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
         final userApi = UserApi(
           id: 0,
           usuarioLogin: _emailController.text.trim(), // Login será o email
-          chaveDeAcesso: '', // Não será definido no cadastro
           firstName: firstName,
           lastName: lastName.isNotEmpty ? lastName : null,
           email: _emailController.text.trim(),
@@ -433,13 +433,11 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
                             if (cliente.contact != null &&
                                 cliente.contact!.isNotEmpty)
                               Text(cliente.contact!),
-                            if (cliente.address != null &&
-                                cliente.address!.isNotEmpty)
-                              Text(
-                                cliente.address!,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                            ClienteEnderecoText(
+                              clienteId: cliente.id,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ],
                         ),
                         trailing: PopupMenuButton<String>(
@@ -473,24 +471,12 @@ class _CadastrarClienteScreenState extends State<CadastrarClienteScreen> {
                               );
 
                               if (confirm == true) {
-                                // Atualizar status para 0 (inativo) ao invés de deletar
-                                final clienteAtualizado = UserApi(
-                                  id: cliente.id,
-                                  usuarioLogin: cliente.usuarioLogin,
-                                  firstName: cliente.firstName,
-                                  lastName: cliente.lastName,
-                                  email: cliente.email,
-                                  contact: cliente.contact,
-                                  address: cliente.address,
-                                  userType: cliente.userType,
-                                  status: 0, // Inativo
-                                  userStatus: 0,
-                                  id_enterprise: cliente.id_enterprise,
-                                  tenant_id: cliente.tenant_id,
-                                );
+                                // Atualizar status para 0 (inativo) ao invés de deletar.
+                                // O serviço busca o cadastro completo antes de gravar.
                                 final resultado =
                                     await _clienteService.updateCliente(
-                                        cliente.id, clienteAtualizado);
+                                        cliente.id,
+                                        {'status': 0, 'userStatus': 0});
                                 if (resultado != null) {
                                   await _refreshClientes();
                                   if (mounted) {

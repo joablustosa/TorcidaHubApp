@@ -1,45 +1,59 @@
 import 'package:flutter/material.dart';
 
-/// Estilo 2: Electric Purple & Violet — Criatividade e Exclusividade
-/// Cor primária: Roxo intenso (#4B0082). Destaque: Rosa choque (#E91E63).
+/// Identidade visual Festa Pro.
+/// Cor primária: Roxo (#6C2BD9). Destaque: Roxo claro (#A855F7).
 class AppColors {
   // Cores principais do tema
-  static const Color primary = Color(0xFF4B0082); // Roxo intenso / Violeta escuro
-  static const Color primaryDark = Color(0xFF3A0066);
-  static const Color primaryLight = Color(0xFF6A1B9A);
-  static const Color accent = Color(0xFFE91E63); // Rosa choque (ação/destaque)
-  static const Color accentLight = Color(0xFFF06292);
+  static const Color primary = Color(0xFF6C2BD9); // Roxo principal (botões, links, item ativo)
+  static const Color primaryDark = Color(0xFF5A21BA); // Hover
+  static const Color primaryActive = Color(0xFF4A1A9C); // Pressionado
+  static const Color primaryLight = Color(0xFFA855F7); // Gradientes e detalhes em fundo escuro
+  static const Color primarySoft = Color(0xFFF3EEFD); // Fundo suave
+  static const Color primaryBorder = Color(0xFFD9C8F7); // Borda suave
+  static const Color accent = Color(0xFF4A1A9C); // Roxo com contraste para texto em fundo branco
+  static const Color accentLight = Color(0xFFA855F7);
+
+  static const Color dark = Color(0xFF080F1F); // Azul escuro
+  static const Color tech = Color(0xFF3B82F6); // Azul tech
 
   static const Color white = Colors.white;
   static const Color grey = Colors.grey;
 
   // Gradientes (uso moderado)
+  // primaryGradient recebe texto branco pequeno, por isso usa os tons escuros.
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFF4B0082), Color(0xFF6A1B9A)],
+    colors: [primary, primaryActive],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
   static const LinearGradient accentGradient = LinearGradient(
-    colors: [Color(0xFFE91E63), Color(0xFFF06292)],
+    colors: [primary, accentLight],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  // Cores de estado (manter sutis)
-  static const Color success = Color(0xFF2E7D32);
+  // Cores de estado (tons escuros para texto e fundos com texto branco)
+  static const Color success = Color(0xFF15803D);
+  static const Color successDark = Color(0xFF166534);
+  static const Color successLight = Color(0xFF22C55E);
+  static const Color successSoft = Color(0xFFF0FDF4);
   static const Color error = Color(0xFFC62828);
-  static const Color warning = Color(0xFFEF6C00);
-  static const Color info = Color(0xFF4B0082);
+  static const Color warning = Color(0xFFC2410C);
+  static const Color warningDark = Color(0xFF9A3412);
+  static const Color warningLight = Color(0xFFF97316);
+  static const Color warningSoft = Color(0xFFFFF7ED);
+  static const Color info = Color(0xFF2563EB);
+  static const Color infoSoft = Color(0xFFEFF6FF);
 
   // Cores de texto
-  static const Color textPrimary = Colors.black87;
+  static const Color textPrimary = Color(0xFF080F1F);
   static const Color textSecondary = Colors.black54;
   static const Color textLight = Colors.white;
   static const Color textLightSecondary = Colors.white70;
 
   // Cores de fundo
   static const Color background = Colors.white;
-  static const Color surface = Color(0xFFFAFAFA);
+  static const Color surface = Color(0xFFF8FAFC);
   static const Color cardBackground = Colors.white;
 
   // Sombras

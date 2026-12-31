@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/usuario_service.dart';
 import '../../services/auth_service.dart';
 import '../../models/api_models.dart';
+import '../../widgets/brand_logo.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -77,11 +78,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         nome: _nomeController.text.trim(),
         email: _emailController.text.trim(),
         telefone: _telefoneController.text.trim(),
-        // Não incluir senha - será mantida automaticamente pelo service
       );
       
-      // Salvar na API (mantendo a senha atual)
-      await _usuarioService.updateUsuario(_usuario!.id, usuarioAtualizado, manterSenha: true);
+      // Salvar na API (a senha não é alterada aqui)
+      await _usuarioService.updateUsuario(_usuario!.id, usuarioAtualizado);
       
       setState(() => _isSaving = false);
       
@@ -170,9 +170,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     CircleAvatar(
                       radius: 60,
                       backgroundColor: Theme.of(context).colorScheme.primary,
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/icon.png',
+                      child: const ClipOval(
+                        child: BrandLogo(
+                          variant: BrandLogoVariant.iconSquare,
                           width: 120,
                           height: 120,
                           fit: BoxFit.cover,

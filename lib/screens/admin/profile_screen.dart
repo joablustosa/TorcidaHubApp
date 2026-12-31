@@ -13,6 +13,7 @@ import '../../services/cliente_service.dart';
 import '../../services/usuario_service.dart';
 import '../../models/api_models.dart';
 import '../../widgets/settings_modal.dart';
+import '../../widgets/brand_logo.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -179,7 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Column(
                     children: [
-                      Row(
+                      const Row(
                         children: [
                           Expanded(
                             child: Column(
@@ -188,15 +189,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   radius: 50,
                                   backgroundColor: Colors.white,
                                   child: ClipOval(
-                                    child: Image.asset(
-                                      'assets/icon.png',
-                                      width: 100,
-                                      height: 100,
+                                    child: BrandLogo(
+                                      variant: BrandLogoVariant.iconSquare,
+                                      width: 94,
+                                      height: 94,
                                       fit: BoxFit.cover,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 16),
+                                SizedBox(height: 16),
                               ],
                             ),
                           ),

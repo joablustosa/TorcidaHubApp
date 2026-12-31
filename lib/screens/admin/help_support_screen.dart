@@ -27,7 +27,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     ),
     FAQItem(
       question: 'O app funciona para diferentes tipos de eventos?',
-      answer: 'Sim! O FestaPro é ideal para casas de festas e empreendedores de eventos como buffet, open bar, fotografia e decoração.',
+      answer: 'Sim! O Festa Pro é ideal para casas de festas e empreendedores de eventos como buffet, open bar, fotografia e decoração.',
     ),
     FAQItem(
       question: 'Como acompanhar o progresso de pagamento de um evento?',

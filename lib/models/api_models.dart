@@ -23,6 +23,8 @@ class LoginResponse {
   final String expiration;
   final String accessToken;
   final String message;
+  final bool passwordChangeRequired;
+  final String changeToken;
 
   LoginResponse({
     required this.autenticated,
@@ -30,6 +32,8 @@ class LoginResponse {
     required this.expiration,
     required this.accessToken,
     required this.message,
+    this.passwordChangeRequired = false,
+    this.changeToken = '',
   });
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
@@ -39,6 +43,8 @@ class LoginResponse {
       expiration: json['expiration'] ?? '',
       accessToken: json['accessToken'] ?? '',
       message: json['message'] ?? '',
+      passwordChangeRequired: json['password_change_required'] == true,
+      changeToken: json['change_token']?.toString() ?? '',
     );
   }
 
@@ -258,7 +264,7 @@ class UsuarioApi {
       'nome': nome,
       'email': email,
       'telefone': telefone,
-      'senha': senha,
+      if (senha.isNotEmpty) 'senha': senha,
       'data_hora_criacao': data_hora_criacao,
       'id_usuario_criacao': id_usuario_criacao,
       'deletado': deletado,
@@ -267,12 +273,15 @@ class UsuarioApi {
   }
 
   factory UsuarioApi.fromJson(Map<String, dynamic> json) {
+    final nomeCompleto =
+        '${json['firstName'] ?? ''} ${json['lastName'] ?? ''}'.trim();
+    final contact = (json['contact'] ?? '').toString();
     return UsuarioApi(
       id: json['id'] ?? 0,
-      nome: json['nome'] ?? '',
+      nome: json['nome'] ?? nomeCompleto,
       email: json['email'] ?? '',
-      telefone: json['telefone'] ?? '',
-      senha: json['senha'] ?? '',
+      telefone: json['telefone'] ??
+          (contact.isNotEmpty ? contact : (json['whatsapp'] ?? '')),
       data_hora_criacao: json['data_hora_criacao'],
       id_usuario_criacao: json['id_usuario_criacao'] ?? 0,
       deletado: json['deletado'] ?? false,
@@ -583,7 +592,6 @@ class EventApi {
 class UserApi {
   final int id;
   final String? usuarioLogin;
-  final String? chaveDeAcesso;
   final String? lastName;
   final String? address;
   final String? firstName;
@@ -611,7 +619,6 @@ class UserApi {
   UserApi({
     this.id = 0,
     this.usuarioLogin,
-    this.chaveDeAcesso,
     this.lastName,
     this.address,
     this.firstName,
@@ -642,7 +649,6 @@ class UserApi {
     return {
       'id': id,
       'usuarioLogin': usuarioLogin ?? '',
-      'chaveDeAcesso': chaveDeAcesso ?? '',
       'lastName': lastName ?? '',
       'address': address ?? '',
       'firstName': firstName ?? '',
@@ -673,7 +679,6 @@ class UserApi {
     return UserApi(
       id: json['id'] ?? 0,
       usuarioLogin: json['usuarioLogin'],
-      chaveDeAcesso: json['chaveDeAcesso'],
       lastName: json['lastName'],
       address: json['address'],
       firstName: json['firstName'],

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../services/auth_service.dart';
 import '../../services/api_service.dart';
 import '../../models/api_models.dart';
+import '../../constants/app_colors.dart';
 
 class ClientPartyScreen extends StatefulWidget {
   const ClientPartyScreen({super.key});
@@ -140,11 +141,7 @@ class _ClientPartyScreenState extends State<ClientPartyScreen> {
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: AppColors.primaryGradient,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

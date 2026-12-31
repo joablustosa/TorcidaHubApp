@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'constants/app_colors.dart';
 import 'screens/admin/login_screen.dart';
 import 'screens/admin/home_screen.dart';
 import 'screens/client/client_home_screen.dart';
@@ -99,7 +100,7 @@ class _AgendaDeFestaAppState extends State<AgendaDeFestaApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'FestaPro',
+      title: 'Festa Pro',
       navigatorKey: _navigatorKey,
       localizationsDelegates: [
         GlobalMaterialLocalizations.delegate,
@@ -113,38 +114,39 @@ class _AgendaDeFestaAppState extends State<AgendaDeFestaApp> {
       locale: const Locale('pt', 'BR'),
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Montserrat',
         colorScheme: const ColorScheme.light(
-          primary: Color(0xFF4B0082),
-          onPrimary: Colors.white,
-          secondary: Color(0xFFE91E63),
-          onSecondary: Colors.white,
-          surface: Colors.white,
-          onSurface: Colors.black87,
-          error: Color(0xFFC62828),
-          onError: Colors.white,
+          primary: AppColors.primary,
+          onPrimary: AppColors.white,
+          secondary: AppColors.accent,
+          onSecondary: AppColors.white,
+          surface: AppColors.background,
+          onSurface: AppColors.textPrimary,
+          error: AppColors.error,
+          onError: AppColors.white,
         ),
-        scaffoldBackgroundColor: Colors.white,
+        scaffoldBackgroundColor: AppColors.background,
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF4B0082),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.white,
           elevation: 0,
         ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
-          backgroundColor: Color(0xFFE91E63),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.white,
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Color(0xFF4B0082),
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.white,
           ),
         ),
         inputDecorationTheme: const InputDecorationTheme(
           focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Color(0xFF4B0082), width: 2),
+            borderSide: BorderSide(color: AppColors.primary, width: 2),
           ),
-          focusColor: Color(0xFF4B0082),
-          prefixIconColor: Color(0xFF4B0082),
+          focusColor: AppColors.primary,
+          prefixIconColor: AppColors.primary,
         ),
       ),
       initialRoute: widget.authService.isAuthenticated ? _getInitialRoute() : '/login',

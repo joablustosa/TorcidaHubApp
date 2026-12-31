@@ -133,6 +133,16 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
     }
   }
 
+  /// A lista de clientes não traz o endereço, então busca o cadastro completo.
+  Future<void> _carregarDetalheCliente() async {
+    final selecionado = _clienteSelecionado;
+    if (selecionado == null) return;
+    final detalhe = await _clienteService.getClienteDetalhe(selecionado.id);
+    if (!mounted || detalhe == null) return;
+    if (_clienteSelecionado?.id != selecionado.id) return;
+    setState(() => _clienteSelecionado = detalhe);
+  }
+
   Future<void> _loadClientes() async {
     try {
       // Força carregamento da lista ao abrir o sheet (create ou edit)
@@ -161,6 +171,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
           _clienteSelecionado = encontrado.isEmpty ? null : encontrado.first;
         }
       });
+      _carregarDetalheCliente();
       print('✅ Clientes carregados para select: ${_clientes.length}');
     } catch (e) {
       print('❌ Erro ao carregar clientes: $e');
@@ -274,6 +285,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                               setState(() {
                                 _clienteSelecionado = selection;
                               });
+                              _carregarDetalheCliente();
                             },
                             fieldViewBuilder: (
                               context,
@@ -397,6 +409,8 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                         // Endereço (readonly)
                         if (_clienteSelecionado != null)
                           TextFormField(
+                            key: ValueKey(
+                                '${_clienteSelecionado!.id}-${_clienteSelecionado!.address ?? ''}'),
                             initialValue: _clienteSelecionado!.address ?? '',
                             decoration: const InputDecoration(
                               labelText: 'Endereço',

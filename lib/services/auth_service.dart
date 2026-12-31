@@ -9,6 +9,7 @@ class AuthService {
   static const String _userIdKey = 'user_id';
   static const String _tokenExpiryKey = 'token_expiry';
   static const String _savedEmailKey = 'saved_email';
+  // Versões antigas gravavam a senha aqui. A chave só existe para apagar esse valor.
   static const String _savedPasswordKey = 'saved_password';
   static const String _rememberMeKey = 'remember_me';
   static const String _tenantIdKey = 'tenant_id';
@@ -94,6 +95,9 @@ class AuthService {
   Future<void> _loadFromStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey(_savedPasswordKey)) {
+        await prefs.remove(_savedPasswordKey);
+      }
       _token = prefs.getString(_tokenKey);
       _userId = prefs.getInt(_userIdKey);
       _tenantId = prefs.getInt(_tenantIdKey);
@@ -144,23 +148,62 @@ class AuthService {
   }
 
   Future<LoginResponse> login(String email, String senha,
-      {bool saveCredentials = false}) async {
-    try {
-      final loginRequest = LoginRequest(
-        usuarioLogin: email,
-        chaveDeAcesso: senha,
-      );
+      {bool saveCredentials = false}) {
+    final loginRequest = LoginRequest(
+      usuarioLogin: email,
+      chaveDeAcesso: senha,
+    );
+    return _autenticar('/api/login/v1', loginRequest.toJson(), email,
+        saveCredentials);
+  }
 
-      print('🌐 Tentando conectar em: $_baseUrl/api/login/v1');
-      print('📤 Dados do login: ${loginRequest.toJson()}');
-      
+  /// Troca obrigatória de senha. Em caso de sucesso, a resposta é a de um login normal.
+  Future<LoginResponse> changeRequiredPassword({
+    required String email,
+    required String changeToken,
+    required String password,
+    required String repeatPassword,
+    bool saveCredentials = false,
+  }) {
+    return _autenticar(
+      '/api/login/v1/ChangeRequiredPassword',
+      {
+        'change_token': changeToken,
+        'password': password,
+        'repeat_password': repeatPassword,
+      },
+      email,
+      saveCredentials,
+      fallbackError: 'Não foi possível alterar a senha. Tente novamente.',
+    );
+  }
+
+  String? _apiErrorMessage(http.Response response) {
+    try {
+      final body = json.decode(utf8.decode(response.bodyBytes));
+      if (body is Map) {
+        final message = body['error'] ?? body['message'];
+        if (message is String && message.trim().isNotEmpty) return message;
+      }
+    } catch (_) {
+      // Corpo sem JSON: usa a mensagem padrão.
+    }
+    return null;
+  }
+
+  Future<LoginResponse> _autenticar(String endpoint,
+      Map<String, dynamic> body, String email, bool saveCredentials,
+      {String? fallbackError}) async {
+    try {
+      print('🌐 Tentando conectar em: $_baseUrl$endpoint');
+
       final response = await http.post(
-        Uri.parse('$_baseUrl/api/login/v1'),
+        Uri.parse('$_baseUrl$endpoint'),
         headers: {
           'Content-Type': 'application/json',
           'accept': '*/*',
         },
-        body: json.encode(loginRequest.toJson()),
+        body: json.encode(body),
       ).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
@@ -169,14 +212,18 @@ class AuthService {
       );
 
       print('Status da resposta de login: ${response.statusCode}');
-      print('Corpo da resposta: ${response.body}');
-
       if (response.statusCode == 200) {
         // A resposta agora é um objeto JSON direto
-        final responseData = json.decode(response.body) as Map<String, dynamic>;
+        final responseData = json.decode(utf8.decode(response.bodyBytes))
+            as Map<String, dynamic>;
         
         // Criar LoginResponse a partir do JSON
         final loginResponse = LoginResponse.fromJson(responseData);
+
+        if (loginResponse.passwordChangeRequired &&
+            loginResponse.changeToken.isNotEmpty) {
+          return loginResponse;
+        }
         
         if (loginResponse.accessToken.isNotEmpty && loginResponse.autenticated) {
           // Decodificar JWT para extrair informações
@@ -187,9 +234,9 @@ class AuthService {
           // Buscar userType após login bem-sucedido
           await _fetchUserType();
           
-          // Salvar credenciais se solicitado
+          // Lembrar só o login, se solicitado
           if (saveCredentials) {
-            await this.saveCredentials(email, senha, true);
+            await this.saveCredentials(email, true);
           }
 
           return loginResponse;
@@ -205,14 +252,15 @@ class AuthService {
           );
         }
       } else {
-        print(
-            'Erro na requisição de login: ${response.statusCode} - ${response.body}');
+        print('Erro na requisição de login: ${response.statusCode}');
         return LoginResponse(
           autenticated: false,
           created: '',
           expiration: '',
           accessToken: '',
-          message: 'Erro na requisição: ${response.statusCode}',
+          message: _apiErrorMessage(response) ??
+              fallbackError ??
+              'Erro na requisição: ${response.statusCode}',
         );
       }
     } on http.ClientException catch (e) {
@@ -233,14 +281,14 @@ class AuthService {
         message: errorMessage,
       );
     } catch (e) {
-      print('❌ Exceção no login: $e');
+      print('❌ Exceção no login: ${e.runtimeType}');
       String errorMessage = 'Erro ao fazer login';
       if (e.toString().contains('Failed host lookup') || e.toString().contains('No address associated with hostname')) {
         errorMessage = 'Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente novamente.';
       } else if (e.toString().contains('Timeout')) {
         errorMessage = 'Tempo de conexão esgotado. Verifique sua conexão com a internet.';
       } else {
-        errorMessage = 'Erro ao fazer login: ${e.toString()}';
+        errorMessage = fallbackError ?? 'Erro ao fazer login. Tente novamente.';
       }
       return LoginResponse(
         autenticated: false,
@@ -285,8 +333,6 @@ class AuthService {
       final decodedString = utf8.decode(decodedBytes);
       final payloadJson = json.decode(decodedString);
 
-      print('📋 Payload do JWT decodificado: $payloadJson');
-
       // Extrair dados do payload
       // O formato pode variar, mas geralmente está em 'aud' como array
       if (payloadJson['aud'] != null && payloadJson['aud'] is List) {
@@ -299,12 +345,6 @@ class AuthService {
           _usuarioSessao = int.tryParse(userAud['Id']?.toString() ?? '0') ?? 0;
           _userStatus = int.tryParse(userAud['UserStatus']?.toString() ?? '0') ?? 0;
           _userId = _usuarioSessao;
-
-          print('✅ Dados extraídos do token:');
-          print('   tenant_id: $_tenantId');
-          print('   id_enterprise: $_idEnterprise');
-          print('   usuarioSessao (Id): $_usuarioSessao');
-          print('   userStatus: $_userStatus');
         }
       } else {
         // Tentar extrair diretamente do payload
@@ -315,7 +355,7 @@ class AuthService {
         _userId = _usuarioSessao;
       }
     } catch (e) {
-      print('❌ Erro ao decodificar JWT: $e');
+      print('❌ Erro ao decodificar JWT: ${e.runtimeType}');
       // Em caso de erro, usar valores padrão
       _userId = _usuarioSessao ?? 0;
     }
@@ -376,7 +416,7 @@ class AuthService {
         print('⚠️ Erro ao buscar userType: ${response.statusCode}');
       }
     } catch (e) {
-      print('❌ Erro ao buscar userType: $e');
+      print('❌ Erro ao buscar userType: ${e.runtimeType}');
       // Não falha o login se não conseguir buscar userType
     }
   }
@@ -401,13 +441,13 @@ class AuthService {
       await prefs.remove(_usuarioSessaoKey);
       await prefs.remove(_userStatusKey);
       await prefs.remove(_userTypeKey);
+      await prefs.remove(_savedPasswordKey);
 
-      // Verificar se deve manter credenciais salvas
+      // Verificar se deve manter o login salvo
       final rememberMe = prefs.getBool(_rememberMeKey) ?? false;
       if (!rememberMe) {
-        // Se não está marcado para lembrar, limpar credenciais
+        // Se não está marcado para lembrar, limpar o login
         await prefs.remove(_savedEmailKey);
-        await prefs.remove(_savedPasswordKey);
         await prefs.remove(_rememberMeKey);
       }
     } catch (e) {
@@ -415,20 +455,18 @@ class AuthService {
     }
   }
 
-  // Salvar credenciais do usuário
-  Future<void> saveCredentials(
-      String email, String password, bool rememberMe) async {
+  // Lembrar apenas o login do usuário (a senha nunca é gravada)
+  Future<void> saveCredentials(String email, bool rememberMe) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_savedPasswordKey);
       if (rememberMe) {
         await prefs.setString(_savedEmailKey, email);
-        await prefs.setString(_savedPasswordKey, password);
         await prefs.setBool(_rememberMeKey, true);
-        print('✅ Credenciais salvas com sucesso');
+        print('✅ Login lembrado com sucesso');
       } else {
-        // Se não quer lembrar, remover credenciais salvas
+        // Se não quer lembrar, remover o login salvo
         await prefs.remove(_savedEmailKey);
-        await prefs.remove(_savedPasswordKey);
         await prefs.setBool(_rememberMeKey, false);
         print('✅ Credenciais removidas');
       }
@@ -437,26 +475,22 @@ class AuthService {
     }
   }
 
-  // Recuperar credenciais salvas
+  // Recuperar o login salvo
   Future<Map<String, String?>> getSavedCredentials() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_savedPasswordKey);
       final email = prefs.getString(_savedEmailKey);
-      final password = prefs.getString(_savedPasswordKey);
       final rememberMe = prefs.getBool(_rememberMeKey) ?? false;
 
-      if (rememberMe && email != null && password != null) {
-        print('✅ Credenciais recuperadas');
+      if (rememberMe && email != null) {
         return {
           'email': email,
-          'password': password,
           'rememberMe': rememberMe.toString(),
         };
       } else {
-        print('ℹ️ Nenhuma credencial salva encontrada');
         return {
           'email': null,
-          'password': null,
           'rememberMe': 'false',
         };
       }
@@ -464,7 +498,6 @@ class AuthService {
       print('❌ Erro ao recuperar credenciais: $e');
       return {
         'email': null,
-        'password': null,
         'rememberMe': 'false',
       };
     }
@@ -484,28 +517,16 @@ class AuthService {
   }
 
   Map<String, String> getAuthHeaders() {
-    print('🔐 === VERIFICANDO AUTENTICAÇÃO ===');
-    print(
-        'Token: ${_token != null ? "Presente (${_token!.substring(0, 20)}...)" : "Ausente"}');
-    print('UserId: $_userId');
-    print('Token expira em: $_tokenExpiry');
-    print('Is authenticated: $isAuthenticated');
-    print('Token expirado: ${_isTokenExpired()}');
-
     if (!isAuthenticated) {
       print('❌ Usuário não autenticado - lançando exceção');
       throw Exception('Usuário não autenticado');
     }
 
-    final headers = {
+    return {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       'Authorization': 'Bearer $_token',
     };
-
-    print('✅ Headers retornados: $headers');
-    print('=== VERIFICAÇÃO DE AUTENTICAÇÃO CONCLUÍDA ===');
-    return headers;
   }
 
   bool get needsTokenRefresh {

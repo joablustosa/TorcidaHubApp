@@ -105,7 +105,6 @@ class ApiService {
 
       final headers = _authService.getAuthHeaders();
       print('✅ Headers obtidos com sucesso');
-      print('Headers: $headers');
 
       final url = '$_baseUrl$endpoint';
       print('🌐 URL completa: $url');
@@ -118,8 +117,6 @@ class ApiService {
 
       print('📥 Resposta recebida:');
       print('  Status: ${response.statusCode}');
-      print('  Body: ${response.body}');
-      print('  Headers: ${response.headers}');
 
       // Verificar se a resposta indica token inválido
       await _handleResponseStatus(response.statusCode, response.body);
@@ -128,11 +125,9 @@ class ApiService {
         final decoded = json.decode(response.body);
         print('✅ Resposta decodificada com sucesso');
         print('  Tipo: ${decoded.runtimeType}');
-        print('  Conteúdo: $decoded');
         return decoded;
       } else {
         print('❌ Erro na requisição GET: ${response.statusCode}');
-        print('  Body: ${response.body}');
         throw Exception('Erro na requisição: ${response.statusCode}');
       }
     } catch (e) {
@@ -166,11 +161,9 @@ class ApiService {
         print('✅ Usando headers sem autenticação');
       }
 
-      print('Headers: $headers');
 
       final url = '$_baseUrl$endpoint';
       print('🌐 URL completa: $url');
-      print('📤 Dados para envio: $data');
 
       print('📤 Enviando requisição POST...');
       final response = await http.post(
@@ -181,8 +174,6 @@ class ApiService {
 
       print('📥 Resposta recebida:');
       print('  Status: ${response.statusCode}');
-      print('  Body: ${response.body}');
-      print('  Headers: ${response.headers}');
 
       // Verificar se a resposta indica token inválido (apenas se requer autenticação)
       if (requireAuth) {
@@ -193,11 +184,9 @@ class ApiService {
         final decoded = json.decode(response.body);
         print('✅ Resposta decodificada com sucesso');
         print('  Tipo: ${decoded.runtimeType}');
-        print('  Conteúdo: $decoded');
         return decoded;
       } else {
         print('❌ Erro na requisição POST: ${response.statusCode}');
-        print('  Body: ${response.body}');
         throw Exception('Erro na requisição: ${response.statusCode}');
       }
     } catch (e) {
@@ -215,8 +204,6 @@ class ApiService {
       final headers = _authService.getAuthHeaders();
 
       print('Fazendo PATCH para: $_baseUrl$endpoint');
-      print('Headers: $headers');
-      print('Dados: $data');
 
       final response = await http.patch(
         Uri.parse('$_baseUrl$endpoint'),
@@ -224,7 +211,7 @@ class ApiService {
         body: json.encode(data),
       );
 
-      print('Resposta PATCH: ${response.statusCode} - ${response.body}');
+      print('Resposta PATCH: ${response.statusCode}');
 
       // Verificar se a resposta indica token inválido
       await _handleResponseStatus(response.statusCode, response.body);
@@ -233,7 +220,7 @@ class ApiService {
         return json.decode(response.body);
       } else {
         print(
-            'Erro na requisição PATCH: ${response.statusCode} - ${response.body}');
+            'Erro na requisição PATCH: ${response.statusCode}');
         throw Exception('Erro na requisição: ${response.statusCode}');
       }
     } catch (e) {
@@ -254,8 +241,6 @@ class ApiService {
       };
 
       print('Fazendo PUT para: $_baseUrl$endpoint');
-      print('Headers: $headers');
-      print('Dados: ${json.encode(data)}');
 
       final response = await http.put(
         Uri.parse('$_baseUrl$endpoint'),
@@ -263,7 +248,7 @@ class ApiService {
         body: json.encode(data),
       );
 
-      print('Resposta PUT: ${response.statusCode} - ${response.body}');
+      print('Resposta PUT: ${response.statusCode}');
 
       await _handleResponseStatus(response.statusCode, response.body);
 
@@ -281,7 +266,7 @@ class ApiService {
       throw Exception(
           'Erro na requisição: ${response.statusCode} - ${response.body}');
     } catch (e) {
-      print('Exceção na requisição PUT: $e');
+      print('Exceção na requisição PUT: ${e.runtimeType}');
       throw Exception('Erro na requisição: $e');
     }
   }
@@ -293,14 +278,13 @@ class ApiService {
       final headers = _authService.getAuthHeaders();
 
       print('Fazendo DELETE para: $_baseUrl$endpoint');
-      print('Headers: $headers');
 
       final response = await http.delete(
         Uri.parse('$_baseUrl$endpoint'),
         headers: headers,
       );
 
-      print('Resposta DELETE: ${response.statusCode} - ${response.body}');
+      print('Resposta DELETE: ${response.statusCode}');
 
       // Verificar se a resposta indica token inválido
       await _handleResponseStatus(response.statusCode, response.body);
@@ -309,7 +293,7 @@ class ApiService {
         return true;
       } else {
         print(
-            'Erro na requisição DELETE: ${response.statusCode} - ${response.body}');
+            'Erro na requisição DELETE: ${response.statusCode}');
         throw Exception('Erro na requisição: ${response.statusCode}');
       }
     } catch (e) {
@@ -323,7 +307,6 @@ class ApiService {
     try {
       print('Buscando eventos da API...');
       final response = await get('/api/Eventos/v1');
-      print('Resposta da API: $response (tipo: ${response.runtimeType})');
 
       List<dynamic> eventos;
 
@@ -338,7 +321,6 @@ class ApiService {
             'Resposta é um objeto com chave data contendo ${eventos.length} eventos');
       } else {
         // Caso inesperado
-        print('Formato de resposta inesperado: $response');
         eventos = [];
       }
 
@@ -363,7 +345,6 @@ class ApiService {
     try {
       print('Buscando evento por ID: $id');
       final response = await get('/api/Eventos/v1/$id');
-      print('Evento encontrada: $response (tipo: ${response.runtimeType})');
 
       if (response is Map) {
         return EventoApi.fromJson(Map<String, dynamic>.from(response));
@@ -387,8 +368,6 @@ class ApiService {
           '${data.year.toString().padLeft(4, '0')}-${data.month.toString().padLeft(2, '0')}-${data.day.toString().padLeft(2, '0')}';
 
       final response = await get('/api/Eventos/v1/PorData?data=$dataFormatada');
-      print(
-          'Resposta da API para data $dataFormatada: $response (tipo: ${response.runtimeType})');
 
       List<dynamic> eventos;
 
@@ -403,7 +382,6 @@ class ApiService {
             'Resposta é um objeto com chave data contendo ${eventos.length} eventos');
       } else {
         // Caso inesperado
-        print('Formato de resposta inesperado: $response');
         eventos = [];
       }
 
@@ -446,9 +424,7 @@ class ApiService {
         forma_de_pagamento: null,
       );
 
-      print('Evento completa para envio: ${eventoCompleta.toJson()}');
       final response = await post('/api/Eventos/v1', eventoCompleta.toJson());
-      print('Evento criada: $response (tipo: ${response.runtimeType})');
 
       return EventoApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -461,7 +437,6 @@ class ApiService {
     try {
       print('🔄 === ATUALIZANDO LIMPEZA ===');
       print('ID: $id');
-      print('Dados para atualização: ${evento.toJson()}');
 
       // Garantir que todos os campos obrigatórios estejam preenchidos
       final dadosCompletos = {
@@ -484,11 +459,8 @@ class ApiService {
             evento.forma_de_pagamento, // se API não aceita null, garanta string
       };
 
-      print('📤 Dados completos para envio: $dadosCompletos');
 
       final response = await put('/api/Eventos/v1', dadosCompletos);
-      print(
-          '✅ Evento atualizada via PUT: $response (tipo: ${response.runtimeType})');
 
       return EventoApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -532,7 +504,6 @@ class ApiService {
         headers: headers ?? {'Accept': 'application/json'},
       );
       print('📥 Resposta recebida: ${response.statusCode}');
-      print('Body: ${response.body}');
 
       if (response.statusCode == 200 || response.statusCode == 401) {
         print('✅ API está respondendo (status: ${response.statusCode})');
@@ -552,22 +523,6 @@ class ApiService {
   Future<UsuarioApi> createUsuario(UsuarioApi usuario) async {
     try {
       print('📝 === CRIANDO NOVO USUÁRIO ===');
-      print('Dados recebidos: ${usuario.toJson()}');
-
-      // Preparar dados completos para envio
-      final usuarioCompleto = UsuarioApi(
-        id: 0,
-        nome: usuario.nome,
-        email: usuario.email,
-        telefone: usuario.telefone,
-        senha: usuario.senha,
-        data_hora_criacao: DateTime.now().toIso8601String(),
-        id_usuario_criacao: 0,
-        deletado: false,
-        data_hora_deletado: null,
-      );
-
-      print('📤 Usuário completo para envio: ${usuarioCompleto.toJson()}');
 
       // Fazer POST sem autenticação (cadastro público)
       final response = await post('/api/Users/v1', {
@@ -577,12 +532,9 @@ class ApiService {
         'firstName': usuario.nome,
         'contact': usuario.telefone,
       }, requireAuth: false);
-      print('📥 Resposta da API: $response');
 
       final usuarioCriado =
           UsuarioApi.fromJson(Map<String, dynamic>.from(response));
-      print(
-          '✅ Usuário criado: ID=${usuarioCriado.id}, Nome=${usuarioCriado.nome}');
       return usuarioCriado;
     } catch (e) {
       print('❌ Erro ao criar usuário: $e');
@@ -597,7 +549,6 @@ class ApiService {
       print('Endpoint: /api/Usuarios/v1/$id');
 
       final response = await get('/api/Users/v1/$id');
-      print('Resposta da API: $response (tipo: ${response.runtimeType})');
 
       if (response is Map) {
         return UsuarioApi.fromJson(Map<String, dynamic>.from(response));
@@ -612,24 +563,23 @@ class ApiService {
 
   Future<UsuarioApi> updateUsuario(int id, UsuarioApi usuario) async {
     try {
-      final dadosCompletos = {
-        'id': usuario.id,
-        'data_hora_criacao': usuario.data_hora_criacao,
-        'deletado': usuario.deletado,
-        'id_usuario_criacao': usuario.id_usuario_criacao,
-        'data_hora_deletado': usuario.data_hora_deletado,
-        'nome': usuario.nome,
-        'email': usuario.email,
-        'telefone': usuario.telefone,
-        'senha': usuario.senha,
-      };
+      // O PUT exige o cadastro completo; a senha não é alterada aqui.
+      final dadosCompletos = await _getUserMap(id);
+      final atual = UsuarioApi.fromJson(dadosCompletos);
 
-      // Remover campos que são null para não enviar strings vazias
-      dadosCompletos.removeWhere((key, value) => value == null);
+      if (usuario.nome.trim() != atual.nome) {
+        final partes = usuario.nome.trim().split(' ');
+        dadosCompletos['firstName'] = partes.first;
+        dadosCompletos['lastName'] = partes.skip(1).join(' ');
+      }
+      dadosCompletos['email'] = usuario.email;
+      if (usuario.telefone != atual.telefone) {
+        dadosCompletos['contact'] = usuario.telefone;
+      }
 
-      final response = await put('/api/Users/v1/$id', dadosCompletos);
+      final response = await put('/api/Users/v1', dadosCompletos);
 
-      return UsuarioApi.fromJson(Map<String, dynamic>.from(response));
+      return UsuarioApi.fromJson(response.isEmpty ? dadosCompletos : response);
     } catch (e) {
       throw Exception('Erro ao atualizar usuário: $e');
     }
@@ -646,7 +596,6 @@ class ApiService {
 
       print('Endpoint: $endpoint');
       final response = await get(endpoint);
-      print('Resposta: $response (tipo: ${response.runtimeType})');
 
       List<dynamic> transactions;
       if (response is List) {
@@ -672,7 +621,6 @@ class ApiService {
   Future<TransactionApi> createTransaction(TransactionApi transaction) async {
     try {
       print('📝 === CRIANDO NOVA TRANSAÇÃO ===');
-      print('Dados recebidos: ${transaction.toJson()}');
 
       // Obter dados do usuário logado
       final tenantId = _authService.tenantId ?? 0;
@@ -689,9 +637,7 @@ class ApiService {
       transactionData['id_user_status'] = idUserCreate;
       transactionData['datetime_status'] = DateTime.now().toIso8601String();
 
-      print('📤 Transação completa para envio: $transactionData');
       final response = await post('/api/Transactions/v1', transactionData);
-      print('📥 Resposta da API: $response');
 
       return TransactionApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -723,9 +669,7 @@ class ApiService {
             _authService.usuarioSessao ?? _authService.userId ?? 0;
       }
 
-      print('📤 Dados para atualização: $transactionData');
       final response = await put('/api/Transactions/v1/$id', transactionData);
-      print('✅ Transação atualizada: $response');
 
       return TransactionApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -741,7 +685,6 @@ class ApiService {
       print('Endpoint: /api/Events/v1');
 
       final response = await get('/api/Events/v1');
-      print('Resposta: $response (tipo: ${response.runtimeType})');
 
       List<dynamic> events;
       if (response is List) {
@@ -767,7 +710,6 @@ class ApiService {
     try {
       print('Buscando evento por ID: $id');
       final response = await get('/api/Events/v1/$id');
-      print('Evento encontrado: $response (tipo: ${response.runtimeType})');
 
       if (response is Map) {
         return EventApi.fromJson(Map<String, dynamic>.from(response));
@@ -797,9 +739,7 @@ class ApiService {
       eventData['datetime_create'] = DateTime.now().toIso8601String();
       eventData['status'] = eventData['status'] ?? 0;
 
-      print('📤 Evento completo para envio: $eventData');
       final response = await post('/api/Events/v1', eventData);
-      print('📥 Resposta da API: $response');
 
       return EventApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -829,9 +769,7 @@ class ApiService {
             _authService.usuarioSessao ?? _authService.userId ?? 0;
       }
 
-      print('📤 Dados para atualização: $eventData');
       final response = await put('/api/Events/v1', eventData);
-      print('✅ Evento atualizado: $response');
 
       return EventApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -852,16 +790,16 @@ class ApiService {
   }
 
   // USERS - SEMPRE autenticados
+  /// Lista resumida com contatos. Para endereço e demais dados, use [getUserById].
   Future<List<UserApi>> getUsers({int? userType}) async {
     try {
       print('=== BUSCANDO USUÁRIOS ===');
-      String endpoint = '/api/Users/v1';
+      String endpoint = '/api/Users/v1/Contacts';
       if (userType != null) {
         endpoint += '?userType=$userType';
       }
 
       final response = await get(endpoint);
-      print('Resposta: $response (tipo: ${response.runtimeType})');
 
       List<dynamic> users;
       if (response is List) {
@@ -887,7 +825,6 @@ class ApiService {
     try {
       print('Buscando usuário por ID: $id');
       final response = await get('/api/Users/v1/$id');
-      print('Usuário encontrado: $response (tipo: ${response.runtimeType})');
 
       if (response is Map) {
         return UserApi.fromJson(Map<String, dynamic>.from(response));
@@ -905,7 +842,6 @@ class ApiService {
     try {
       print('Buscando tenant por ID: $id');
       final response = await get('/api/Tenants/v1/$id');
-      print('Tenant encontrado: $response (tipo: ${response.runtimeType})');
 
       if (response is Map) {
         return TenantApi.fromJson(Map<String, dynamic>.from(response));
@@ -934,10 +870,10 @@ class ApiService {
       userData['userStatus'] = userData['userStatus'] ?? 0;
       userData['dateTimeStatus'] = DateTime.now().toIso8601String();
       _removeNullsFromUserMap(userData);
+      // Na criação de cliente pela equipe, o servidor gera a senha.
+      userData.remove('chaveDeAcesso');
 
-      print('📤 Usuário completo para envio: $userData');
       final response = await post('/api/Users/v1', userData);
-      print('📥 Resposta da API: $response');
 
       return UserApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -946,12 +882,23 @@ class ApiService {
     }
   }
 
-  Future<UserApi> updateUser(int id, UserApi user) async {
+  Future<Map<String, dynamic>> _getUserMap(int id) async {
+    final response = await get('/api/Users/v1/$id');
+    if (response is! Map || response['id'] == null) {
+      throw Exception('Formato de resposta inesperado para usuário por ID');
+    }
+    return Map<String, dynamic>.from(response)..remove('chaveDeAcesso');
+  }
+
+  /// Busca o cadastro completo, aplica [changes] e grava o objeto inteiro.
+  Future<UserApi> updateUser(int id, Map<String, dynamic> changes) async {
     try {
       print('🔄 === ATUALIZANDO USUÁRIO ===');
 
-      final userData = user.toJson();
+      final userData = await _getUserMap(id);
+      userData.addAll(changes);
       userData['id'] = id;
+      userData.remove('chaveDeAcesso');
 
       // Manter dados do usuário logado
       if (userData['tenant_id'] == null || userData['tenant_id'] == 0) {
@@ -960,13 +907,10 @@ class ApiService {
       if (userData['id_enterprise'] == null || userData['id_enterprise'] == 0) {
         userData['id_enterprise'] = _authService.idEnterprise ?? 0;
       }
-      _removeNullsFromUserMap(userData);
 
-      print('📤 Dados para atualização: $userData');
-      final response = await put('/api/Users/v1/$id', userData);
-      print('✅ Usuário atualizado: $response');
+      final response = await put('/api/Users/v1', userData);
 
-      return UserApi.fromJson(Map<String, dynamic>.from(response));
+      return UserApi.fromJson(response.isEmpty ? userData : response);
     } catch (e) {
       print('❌ Erro ao atualizar usuário: $e');
       throw Exception('Erro ao atualizar usuário: $e');
@@ -980,7 +924,6 @@ class ApiService {
       print('Endpoint: /api/Transactions/v1/TransactionsDefaut');
 
       final response = await get('/api/Transactions/v1/TransactionsDefaut');
-      print('Resposta: $response (tipo: ${response.runtimeType})');
 
       List<dynamic> transactions;
       if (response is List) {
@@ -1010,7 +953,6 @@ class ApiService {
       print('Endpoint: /api/PaymentEvents/v1/ByEvent/$eventId');
 
       final response = await get('/api/PaymentEvents/v1/ByEvent/$eventId');
-      print('Resposta: $response (tipo: ${response.runtimeType})');
 
       List<dynamic> payments;
       if (response is List) {
@@ -1040,7 +982,6 @@ class ApiService {
       print('Endpoint: /api/Extras/v1');
 
       final response = await get('/api/Extras/v1');
-      print('Resposta: $response (tipo: ${response.runtimeType})');
 
       List<dynamic> extras;
       if (response is List) {
@@ -1066,7 +1007,6 @@ class ApiService {
   Future<ExtraEventApi> createExtraEvent(ExtraEventApi extraEvent) async {
     try {
       print('📝 === CRIANDO NOVO EXTRA EVENT ===');
-      print('Dados recebidos: ${extraEvent.toJson()}');
 
       // Obter dados do usuário logado
       final tenantId = _authService.tenantId ?? 0;
@@ -1080,9 +1020,7 @@ class ApiService {
       extraEventData['id_user_created'] = idUserCreate;
       extraEventData['datetime_created'] = DateTime.now().toIso8601String();
 
-      print('📤 ExtraEvent completo para envio: $extraEventData');
       final response = await post('/api/ExtraEvents/v1', extraEventData);
-      print('📥 Resposta da API: $response');
 
       return ExtraEventApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -1119,9 +1057,7 @@ class ApiService {
         paymentData['date_payment'] = paymentData['date_vigency'];
       }
 
-      print('📤 Pagamento completo para envio: $paymentData');
       final response = await post('/api/PaymentEvents/v1', paymentData);
-      print('📥 Resposta da API: $response');
 
       return PaymentEventApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {
@@ -1152,9 +1088,7 @@ class ApiService {
             _authService.usuarioSessao ?? _authService.userId ?? 0;
       }
 
-      print('📤 Dados para atualização: $paymentData');
       final response = await put('/api/PaymentEvents/v1/$id', paymentData);
-      print('✅ Pagamento atualizado: $response');
 
       return PaymentEventApi.fromJson(Map<String, dynamic>.from(response));
     } catch (e) {

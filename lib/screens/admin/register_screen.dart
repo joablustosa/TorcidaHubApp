@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../models/api_models.dart';
+import '../../widgets/brand_logo.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -56,45 +57,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Logo e título
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            children: [
-                              // Logo
-                              SizedBox(
-                                width: 100,
-                                height: 100,
-                                child: Image.asset(
-                                  'assets/logo_festapro.png',
-                                  width: 100,
-                                  height: 100,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                'FestaPro',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              const Text(
-                                'By FestaPRO',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        // Logo
+                        const BrandLogo(width: 240),
 
                         const SizedBox(height: 32),
 
@@ -221,8 +185,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             if (value == null || value.isEmpty) {
                               return 'Por favor, insira sua senha';
                             }
-                            if (value.length < 6) {
-                              return 'A senha deve ter pelo menos 6 caracteres';
+                            if (value.trim().length < 8) {
+                              return 'A senha deve ter pelo menos 8 caracteres';
                             }
                             return null;
                           },

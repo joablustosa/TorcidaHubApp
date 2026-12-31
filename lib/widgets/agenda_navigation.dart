@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'brand_logo.dart';
 
 class AgendaNavigation extends StatelessWidget {
   final Widget child;
@@ -23,11 +24,9 @@ class AgendaNavigation extends StatelessWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              'assets/logoDmais.png',
+            const BrandLogo(
+              variant: BrandLogoVariant.symbolWhite,
               height: 32,
-              width: 32,
-              fit: BoxFit.contain,
             ),
             const SizedBox(width: 10),
             Flexible(

@@ -5,6 +5,9 @@ import '../../services/cliente_service.dart';
 import '../../services/evento_service.dart';
 import '../../widgets/evento_detail_sheet.dart';
 import '../../widgets/add_evento_sheet.dart';
+import '../../widgets/cliente_endereco_text.dart';
+import '../../widgets/brand_logo.dart';
+import '../../constants/app_colors.dart';
 
 class DayDetailsScreen extends StatefulWidget {
   final DateTime selectedDay;
@@ -80,15 +83,6 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
     }
   }
 
-  String _getClienteEndereco(int clienteId) {
-    try {
-      final cliente = _clientes.firstWhere((c) => c.id == clienteId);
-      return cliente.address ?? 'Endereço não encontrado';
-    } catch (e) {
-      return 'Endereço não encontrado';
-    }
-  }
-
   Future<void> _loadEventosFromApi() async {
     try {
       setState(() {
@@ -116,7 +110,7 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Erro ao carregar dados: $e'),
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.warning,
         ),
       );
     }
@@ -319,9 +313,9 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
                                   backgroundColor: (evento.status == 1)
                                       ? Theme.of(context).colorScheme.primary
                                       : Colors.grey,
-                                  child: ClipOval(
-                                    child: Image.asset(
-                                      'assets/icon.png',
+                                  child: const ClipOval(
+                                    child: BrandLogo(
+                                      variant: BrandLogoVariant.iconSquare,
                                       width: 40,
                                       height: 40,
                                       fit: BoxFit.cover,
@@ -357,8 +351,9 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
                                             size: 16, color: Colors.grey),
                                         const SizedBox(width: 4),
                                         Expanded(
-                                          child: Text(
-                                            _getClienteEndereco(evento.id_client),
+                                          child: ClienteEnderecoText(
+                                            clienteId: evento.id_client,
+                                            fallback: 'Endereço não encontrado',
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
@@ -463,6 +458,8 @@ class _PaymentDialogState extends State<PaymentDialog> {
   final _observacaoController = TextEditingController();
   String _formaPagamento = 'Dinheiro';
   final ClienteService _clienteService = ClienteService();
+  late final Future<UserApi?> _clienteFuture =
+      _clienteService.getClienteDetalhe(widget.evento.id_client);
 
   @override
   void initState() {
@@ -490,21 +487,23 @@ class _PaymentDialogState extends State<PaymentDialog> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                    FutureBuilder<List<UserApi>>(
-                    future: _clienteService.getClientesApi(),
+                    FutureBuilder<UserApi?>(
+                    future: _clienteFuture,
+                    initialData: _clienteService
+                        .detalheEmCache(widget.evento.id_client),
                     builder: (context, snapshot) {
-                      final clientes = snapshot.data ?? [];
-                      String nomeCliente = 'Cliente #${widget.evento.id_client}';
-                      String enderecoCliente = 'Endereço não encontrado';
-                      
-                      try {
-                        final cliente = clientes.firstWhere((c) => c.id == widget.evento.id_client);
-                        nomeCliente = cliente.nomeCompleto;
-                        enderecoCliente = cliente.address ?? 'Endereço não encontrado';
-                      } catch (e) {
-                        // Usar valores padrão
-                      }
-                      
+                      final cliente = snapshot.data;
+                      final endereco = cliente?.address?.trim() ?? '';
+                      final nomeCliente = cliente?.nomeCompleto ??
+                          'Cliente #${widget.evento.id_client}';
+                      final enderecoCliente = endereco.isNotEmpty
+                          ? endereco
+                          : (cliente == null &&
+                                  snapshot.connectionState !=
+                                      ConnectionState.done)
+                              ? 'Carregando...'
+                              : 'Endereço não encontrado';
+
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

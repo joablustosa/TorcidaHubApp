@@ -10,6 +10,7 @@ import 'day_details_screen.dart';
 import 'help_support_screen.dart';
 import 'profile_screen.dart';
 import '../../widgets/evento_detail_sheet.dart';
+import '../../widgets/cliente_endereco_text.dart';
 
 enum ViewMode { day, week, month, agenda }
 
@@ -138,15 +139,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
     } catch (e) {
       final nome = _clienteNomesPorId[clienteId];
       return nome != null && nome.isNotEmpty ? nome : 'Cliente #$clienteId';
-    }
-  }
-
-  String _getClienteEndereco(int clienteId) {
-    try {
-      final cliente = _clientes.firstWhere((c) => c.id == clienteId);
-      return cliente.address ?? '';
-    } catch (e) {
-      return 'Endereço não encontrado';
     }
   }
 
@@ -467,8 +459,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ),
                       ),
                     const SizedBox(height: 2),
-                    Text(
-                      _getClienteEndereco(evento.id_cliente),
+                    ClienteEnderecoText(
+                      clienteId: evento.id_cliente,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey[600],

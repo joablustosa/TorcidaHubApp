@@ -63,7 +63,6 @@ class _AddClienteSheetState extends State<AddClienteSheet> {
       final userApi = UserApi(
         id: 0,
         usuarioLogin: _emailController.text.trim(),
-        chaveDeAcesso: '',
         firstName: firstName,
         lastName: lastName.isNotEmpty ? lastName : null,
         email: _emailController.text.trim(),

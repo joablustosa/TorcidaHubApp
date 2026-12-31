@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'web_agenda_sidebar.dart';
+import '../constants/app_colors.dart';
 
 /// Layout no estilo Google Agenda para web: barra lateral fixa + área principal.
 class WebAgendaLayout extends StatefulWidget {
@@ -122,8 +123,8 @@ class _WebAgendaLayoutState extends State<WebAgendaLayout> {
           Expanded(
             child: Material(
               color: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF1E1E1E)
-                  : const Color(0xFFF5F5F5),
+                  ? AppColors.dark
+                  : AppColors.surface,
               child: SizedBox.expand(
                 child: widget.child,
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
+import '../../constants/app_colors.dart';
 
 class OwnerVisitsScreen extends StatefulWidget {
   const OwnerVisitsScreen({super.key});
@@ -67,7 +68,7 @@ class _OwnerVisitsScreenState extends State<OwnerVisitsScreen> {
                         title: Text(visit['responsible']?.toString() ?? 'Visita'),
                         subtitle: Text('${visit['visit_date'] ?? visit['visitDate'] ?? ''} · status $status'),
                         trailing: status == 1
-                            ? const Icon(Icons.check_circle, color: Colors.green)
+                            ? const Icon(Icons.check_circle, color: AppColors.success)
                             : TextButton(
                                 onPressed: id == null ? null : () => _confirm(id as int),
                                 child: const Text('Confirmar'),

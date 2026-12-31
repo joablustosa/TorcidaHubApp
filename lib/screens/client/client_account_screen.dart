@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../services/auth_service.dart';
 import '../../services/api_service.dart';
 import '../../models/api_models.dart';
+import '../../constants/app_colors.dart';
 
 class ClientAccountScreen extends StatefulWidget {
   const ClientAccountScreen({super.key});
@@ -284,7 +285,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('WhatsApp da casa de festas não disponível'),
-                  backgroundColor: Colors.orange,
+                  backgroundColor: AppColors.warning,
                 ),
               );
             }

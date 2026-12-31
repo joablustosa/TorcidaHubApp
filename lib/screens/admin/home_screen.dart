@@ -5,6 +5,7 @@ import 'profile_screen.dart';
 import '../../widgets/add_evento_sheet.dart';
 import '../../widgets/add_cliente_sheet.dart';
 import '../../layouts/web_agenda_layout.dart';
+import '../../constants/app_colors.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -81,14 +82,29 @@ class _HomeScreenState extends State<HomeScreen> {
               tooltip: 'Voltar à Agenda',
             ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: BottomAppBar(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildNavItem(0, Icons.dashboard, 'Visão Geral'),
-            const SizedBox(width: 40),
-            _buildNavItem(2, Icons.settings, 'Configurações'),
-          ],
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: AppColors.cardShadow,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BottomAppBar(
+              color: Colors.white,
+              elevation: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildNavItem(0, Icons.dashboard_rounded, 'Visão Geral'),
+                  const SizedBox(width: 40),
+                  _buildNavItem(2, Icons.settings_rounded, 'Configurações'),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -1,11 +1,11 @@
 {
-    "name": "Festa Pro",
-    "short_name": "Festa Pro",
+    "name": "EncontraFesta",
+    "short_name": "EncontraFesta",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#080F1F",
-    "theme_color": "#6C2BD9",
-    "description": "Festa Pro: agenda, clientes, visitas, pagamentos e gestão da casa de festas em um só lugar.",
+    "background_color": "#F8F9FA",
+    "theme_color": "#1967D2",
+    "description": "EncontraFesta: casas, serviços e produtos para a sua festa.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

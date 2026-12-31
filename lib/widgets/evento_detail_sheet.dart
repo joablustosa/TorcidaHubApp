@@ -56,7 +56,7 @@ class _EventoDetailDialog extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: isDark ? theme.scaffoldBackgroundColor : Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.2),
@@ -469,7 +469,7 @@ class _PaymentsTabState extends State<_PaymentsTab> {
                         margin: const EdgeInsets.only(bottom: 10),
                         elevation: 1,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: ListTile(
                           contentPadding: const EdgeInsets.symmetric(
@@ -513,7 +513,7 @@ class _PaymentsTabState extends State<_PaymentsTab> {
                         margin: const EdgeInsets.only(bottom: 10),
                         elevation: 1,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: ListTile(
                           contentPadding: const EdgeInsets.symmetric(
@@ -567,7 +567,7 @@ class _PaymentsTabState extends State<_PaymentsTab> {
                   foregroundColor: theme.colorScheme.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
               ),
@@ -704,7 +704,7 @@ class _DescricaoTab extends StatelessWidget {
                 foregroundColor: theme.colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(20),
                 ),
               ),
             ),
@@ -842,7 +842,7 @@ class _CostsTabState extends State<_CostsTab> {
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(20),
                 side: BorderSide(color: Colors.grey.shade300),
               ),
               child: Padding(
@@ -929,7 +929,7 @@ class _CostsTabState extends State<_CostsTab> {
                           foregroundColor: theme.colorScheme.onPrimary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                         ),
                       ),
@@ -977,7 +977,7 @@ class _CostsTabState extends State<_CostsTab> {
                 margin: const EdgeInsets.only(bottom: 8),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(20),
                   side: BorderSide(color: Colors.grey.shade300),
                 ),
                 child: ListTile(
@@ -1027,7 +1027,7 @@ class _SectionCard extends StatelessWidget {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: Colors.grey.shade300),
       ),
       child: Padding(

@@ -59,20 +59,34 @@ class _OwnerVisitsScreenState extends State<OwnerVisitsScreen> {
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                     itemCount: _visits.length,
                     itemBuilder: (context, index) {
                       final visit = Map<String, dynamic>.from(_visits[index] as Map);
                       final id = visit['id'] ?? visit['Id'];
                       final status = visit['status'];
-                      return ListTile(
-                        title: Text(visit['responsible']?.toString() ?? 'Visita'),
-                        subtitle: Text('${visit['visit_date'] ?? visit['visitDate'] ?? ''} · status $status'),
-                        trailing: status == 1
-                            ? const Icon(Icons.check_circle, color: AppColors.success)
-                            : TextButton(
-                                onPressed: id == null ? null : () => _confirm(id as int),
-                                child: const Text('Confirmar'),
-                              ),
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: AppColors.cardBorderRadius,
+                          border: Border.all(color: AppColors.primaryBorder),
+                          boxShadow: AppColors.cardShadow,
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          title: Text(
+                            visit['responsible']?.toString() ?? 'Visita',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: Text('${visit['visit_date'] ?? visit['visitDate'] ?? ''} · status $status'),
+                          trailing: status == 1
+                              ? const Icon(Icons.check_circle, color: AppColors.success)
+                              : TextButton(
+                                  onPressed: id == null ? null : () => _confirm(id as int),
+                                  child: const Text('Confirmar'),
+                                ),
+                        ),
                       );
                     },
                   ),

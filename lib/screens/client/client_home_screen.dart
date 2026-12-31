@@ -24,17 +24,36 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     return Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: SafeArea(
-        child: BottomAppBar(
-          padding: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Expanded(child: _buildNavItem(0, Icons.home, 'Home')),
-                Expanded(child: _buildNavItem(1, Icons.event, 'Festa', isCenter: true)),
-                Expanded(child: _buildNavItem(2, Icons.person, 'Conta')),
-              ],
+        minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1A000000),
+                blurRadius: 18,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BottomAppBar(
+              color: Colors.white,
+              elevation: 0,
+              padding: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Expanded(child: _buildNavItem(0, Icons.home_rounded, 'Home')),
+                    Expanded(child: _buildNavItem(1, Icons.event_rounded, 'Festa', isCenter: true)),
+                    Expanded(child: _buildNavItem(2, Icons.person_rounded, 'Conta')),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -62,12 +81,12 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
             _currentIndex = index;
           });
         },
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -90,7 +90,7 @@ class WebAgendaSidebar extends StatelessWidget {
                     }
                   },
                   offset: const Offset(0, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   itemBuilder: (context) => [
                     const PopupMenuItem<String>(
                       value: 'evento',
@@ -118,7 +118,7 @@ class WebAgendaSidebar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: surfaceColor,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: borderColor),
                     ),
                     child: Row(

@@ -328,7 +328,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                 alignment: Alignment.topLeft,
                                 child: Material(
                                   elevation: 4,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(18),
                                   child: SizedBox(
                                     width: MediaQuery.of(context).size.width - 32,
                                     child: ConstrainedBox(
@@ -580,7 +580,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                   padding: const EdgeInsets.all(16),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.grey),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(18),
                                   ),
                                   child: Row(
                                     children: [
@@ -616,7 +616,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                   padding: const EdgeInsets.all(16),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.grey),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(18),
                                   ),
                                   child: Row(
                                     children: [
@@ -668,7 +668,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                   padding: const EdgeInsets.all(16),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.grey),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(18),
                                   ),
                                   child: Row(
                                     children: [
@@ -704,7 +704,7 @@ class _AddEventoSheetState extends State<AddEventoSheet> {
                                   padding: const EdgeInsets.all(16),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.grey),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(18),
                                   ),
                                   child: Row(
                                     children: [

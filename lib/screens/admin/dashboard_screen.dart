@@ -533,7 +533,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: EdgeInsets.all(compact ? 16 : 20),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: isDark ? null : Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
@@ -551,7 +551,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, color: color, size: compact ? 24 : 28),
           ),
@@ -590,7 +590,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: EdgeInsets.all(isWide ? 24 : 20),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: isDark ? null : Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
@@ -689,7 +689,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: EdgeInsets.all(isWide ? 24 : 20),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: isDark ? null : Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
@@ -757,13 +757,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onTap: () {
               showEventoDetailSheet(context, evento);
             },
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(20),
             child: Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: theme.cardColor.withOpacity(0.8),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: Colors.grey.shade300,
                 ),

@@ -392,7 +392,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       elevation: 1,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: InkWell(
         onTap: () async {
@@ -413,7 +413,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             }
           }
         },
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.all(12.0),
           child: Row(
@@ -734,7 +734,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 decoration: InputDecoration(
                                   hintText: 'Buscar por nome do cliente',
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(18),
                                     borderSide: BorderSide.none,
                                   ),
                                   filled: true,

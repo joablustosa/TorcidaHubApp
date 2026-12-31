@@ -203,7 +203,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Card(
         elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -276,7 +276,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Card(
         elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: InkWell(
           onTap: () async {
             if (_whatsappCasaFestas != null && _whatsappCasaFestas!.isNotEmpty) {
@@ -290,7 +290,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
               );
             }
           },
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -299,7 +299,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Icon(Icons.chat_bubble, color: Theme.of(context).colorScheme.primary, size: 28),
                 ),
@@ -342,7 +342,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Card(
           elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -368,7 +368,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Card(
         elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -389,7 +389,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.grey[50],
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: Colors.grey[200]!),
                   ),
                   child: Row(
@@ -398,7 +398,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary, size: 24),
                       ),
@@ -460,7 +460,7 @@ class _ClientAccountScreenState extends State<ClientAccountScreen> {
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(20),
             ),
           ),
           child: const Text(

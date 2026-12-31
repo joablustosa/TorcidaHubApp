@@ -51,7 +51,7 @@ class _SettingsModalDialog extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: isDark ? theme.scaffoldBackgroundColor : Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.2),
@@ -80,7 +80,7 @@ class _SettingsModalSheet extends StatelessWidget {
       height: MediaQuery.sizeOf(context).height,
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       clipBehavior: Clip.antiAlias,
       child: screen,

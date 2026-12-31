@@ -66,8 +66,8 @@ class AppColors {
   ];
 
   // Bordas arredondadas
-  static const BorderRadius cardBorderRadius = BorderRadius.all(Radius.circular(16));
-  static const BorderRadius buttonBorderRadius = BorderRadius.all(Radius.circular(8));
+  static const BorderRadius cardBorderRadius = BorderRadius.all(Radius.circular(22));
+  static const BorderRadius buttonBorderRadius = BorderRadius.all(Radius.circular(18));
 }
 
 class AppStyles {

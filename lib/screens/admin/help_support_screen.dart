@@ -80,7 +80,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(22),
               ),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,7 +118,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               width: double.infinity,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.grey.withOpacity(0.1),
@@ -175,7 +175,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.grey.withOpacity(0.1),
@@ -215,7 +215,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.grey.withOpacity(0.1),
@@ -286,7 +286,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
               ),
@@ -336,7 +336,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         height: 48,
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Icon(icon, color: Theme.of(context).colorScheme.primary),
       ),

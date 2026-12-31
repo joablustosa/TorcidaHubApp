@@ -70,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final formMaxWidth = _getFormMaxWidth(context);
 
     return Scaffold(
-      backgroundColor: isWeb ? Colors.grey.shade100 : Colors.white,
+      backgroundColor: isWeb ? const Color(0xFFF8FAFC) : const Color(0xFFF8FAFC),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -84,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ? Material(
                       elevation: 2,
                       shadowColor: Colors.black26,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(22),
                       color: Colors.white,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -145,35 +145,35 @@ class _LoginScreenState extends State<LoginScreen> {
                       filled: true,
                       fillColor: Colors.grey[50],
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(
                           color: Colors.grey[300]!,
                           width: 1,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(
                           color: Colors.grey[300]!,
                           width: 1,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(
                           color: Theme.of(context).colorScheme.primary,
                           width: 2,
                         ),
                       ),
                       errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: const BorderSide(
                           color: Colors.red,
                           width: 1,
                         ),
                       ),
                       focusedErrorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: const BorderSide(
                           color: Colors.red,
                           width: 2,
@@ -228,35 +228,35 @@ class _LoginScreenState extends State<LoginScreen> {
                       filled: true,
                       fillColor: Colors.grey[50],
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(
                           color: Colors.grey[300]!,
                           width: 1,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(
                           color: Colors.grey[300]!,
                           width: 1,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(
                           color: Theme.of(context).colorScheme.primary,
                           width: 2,
                         ),
                       ),
                       errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: const BorderSide(
                           color: Colors.red,
                           width: 1,
                         ),
                       ),
                       focusedErrorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: const BorderSide(
                           color: Colors.red,
                           width: 2,
@@ -316,7 +316,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         elevation: 0,
                         shadowColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         disabledBackgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.5),
                       ),
@@ -353,7 +353,7 @@ class _LoginScreenState extends State<LoginScreen> {
     String? helper,
   }) {
     OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: color, width: width),
         );
 
@@ -460,7 +460,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(18),
                 ),
               ),
               child: _isLoading

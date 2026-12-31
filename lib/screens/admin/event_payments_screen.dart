@@ -559,7 +559,9 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
           : Column(
               children: [
                 // Header com informações do evento
-                Container(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -568,6 +570,7 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
+                    borderRadius: BorderRadius.circular(22),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.1),
@@ -636,6 +639,7 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
                       ),
                     ],
                   ),
+                  ),
                 ),
 
                 // Lista de pagamentos
@@ -691,7 +695,7 @@ class _EventPaymentsScreenState extends State<EventPaymentsScreen> {
                               margin: const EdgeInsets.only(bottom: 12),
                               elevation: 2,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(20),
                               ),
                               child: ListTile(
                                 contentPadding: const EdgeInsets.all(16),

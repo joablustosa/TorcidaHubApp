@@ -190,7 +190,9 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
       body: Column(
         children: [
           // Header com informações do dia
-          Container(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -199,6 +201,7 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
               children: [
@@ -243,6 +246,7 @@ class _DayDetailsScreenState extends State<DayDetailsScreen> {
                   ],
                 ),
               ],
+            ),
             ),
           ),
 
@@ -481,7 +485,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: Colors.grey[200]!),
               ),
               child: Column(

@@ -47,7 +47,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Card(
                 elevation: 8,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(22),
                 ),
                 child: Container(
                   padding: const EdgeInsets.all(32.0),
@@ -70,10 +70,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             prefixIcon:
                                 Icon(Icons.person, color: Theme.of(context).colorScheme.primary),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                               borderSide: BorderSide(
                                   color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
@@ -100,10 +100,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             prefixIcon:
                                 Icon(Icons.email, color: Theme.of(context).colorScheme.primary),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                               borderSide: BorderSide(
                                   color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
@@ -130,10 +130,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             prefixIcon:
                                 Icon(Icons.phone, color: Theme.of(context).colorScheme.primary),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                               borderSide: BorderSide(
                                   color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
@@ -173,10 +173,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               },
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                               borderSide: BorderSide(
                                   color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
@@ -217,10 +217,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               },
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(20),
                               borderSide: BorderSide(
                                   color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
@@ -248,7 +248,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               backgroundColor: Theme.of(context).colorScheme.primary,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(20),
                               ),
                             ),
                             child: _isLoading

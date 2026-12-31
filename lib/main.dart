@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'constants/app_colors.dart';
-import 'screens/admin/login_screen.dart';
-import 'screens/admin/home_screen.dart';
-import 'screens/client/client_home_screen.dart';
 import 'screens/admin/owner_visits_screen.dart';
+import 'screens/gestao/gestao_shell.dart';
+import 'screens/marketplace/marketplace_shell.dart';
 import 'services/auth_service.dart';
+import 'theme/app_themes.dart';
 
 void main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized();
     await initializeDateFormatting('pt_BR', null);
-    
+
     AuthService? authService;
-    
+
     try {
       authService = AuthService();
-      
+
       await authService.initialize();
     } catch (e) {
       authService = AuthService();
@@ -34,7 +33,7 @@ void main() async {
               const Icon(Icons.error, size: 64, color: Colors.red),
               const SizedBox(height: 16),
               const Text('Erro ao inicializar o aplicativo',
-                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text('Erro: $e', textAlign: TextAlign.center),
               const SizedBox(height: 16),
@@ -54,7 +53,7 @@ void main() async {
 
 class AgendaDeFestaApp extends StatefulWidget {
   final AuthService authService;
-  
+
   const AgendaDeFestaApp({
     super.key,
     required this.authService,
@@ -70,39 +69,31 @@ class _AgendaDeFestaAppState extends State<AgendaDeFestaApp> {
   @override
   void initState() {
     super.initState();
-    // Configurar callback para logout automático
     widget.authService.setOnTokenInvalidCallback(() {
-      _navigateToLogin();
+      _navigateToMarketplace();
     });
   }
 
-  void _navigateToLogin() {
+  void _navigateToMarketplace() {
     if (_navigatorKey.currentState != null) {
       _navigatorKey.currentState!.pushNamedAndRemoveUntil(
-        '/login',
+        '/marketplace',
         (route) => false,
       );
     }
   }
 
-  String _getInitialRoute() {
-    final userType = widget.authService.userType;
-    if (userType == 2) {
-      return '/client-home';
-    } else if (userType == 8) {
-      return '/home';
-    }
-    // Padrão: admin home
-    return '/home';
+  Widget _gestaoRoute(Widget child) {
+    return Theme(data: gestaoTheme(), child: child);
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Festa Pro',
+      title: 'EncontraFesta',
       navigatorKey: _navigatorKey,
-      localizationsDelegates: [
+      localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
@@ -112,49 +103,15 @@ class _AgendaDeFestaAppState extends State<AgendaDeFestaApp> {
         Locale('en', 'US'),
       ],
       locale: const Locale('pt', 'BR'),
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Montserrat',
-        colorScheme: const ColorScheme.light(
-          primary: AppColors.primary,
-          onPrimary: AppColors.white,
-          secondary: AppColors.accent,
-          onSecondary: AppColors.white,
-          surface: AppColors.background,
-          onSurface: AppColors.textPrimary,
-          error: AppColors.error,
-          onError: AppColors.white,
-        ),
-        scaffoldBackgroundColor: AppColors.background,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          elevation: 0,
-        ),
-        floatingActionButtonTheme: const FloatingActionButtonThemeData(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.white,
-          ),
-        ),
-        inputDecorationTheme: const InputDecorationTheme(
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: AppColors.primary, width: 2),
-          ),
-          focusColor: AppColors.primary,
-          prefixIconColor: AppColors.primary,
-        ),
-      ),
-      initialRoute: widget.authService.isAuthenticated ? _getInitialRoute() : '/login',
+      theme: marketplaceTheme(),
+      initialRoute: '/marketplace',
       routes: {
-        '/login': (context) => const LoginScreen(),
-        '/home': (context) => const HomeScreen(),
-        '/client-home': (context) => const ClientHomeScreen(),
-        '/visits': (context) => const OwnerVisitsScreen(),
+        '/marketplace': (context) => const MarketplaceShell(),
+        '/gestao': (context) => const GestaoShell(),
+        '/login': (context) => const GestaoShell(),
+        '/home': (context) => const GestaoShell(),
+        '/client-home': (context) => const GestaoShell(),
+        '/visits': (context) => _gestaoRoute(const OwnerVisitsScreen()),
       },
     );
   }

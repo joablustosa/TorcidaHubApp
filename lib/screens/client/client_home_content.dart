@@ -166,11 +166,11 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
   Widget _buildResumoPagamento() {
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
             colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
             begin: Alignment.topLeft,
@@ -317,19 +317,19 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
               
               return InkWell(
                 onTap: () => _showConfirmarExtraDialog(context, extra),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
                 child: Container(
                   width: 280,
                   margin: const EdgeInsets.only(right: 12),
                   child: Card(
                     elevation: 2,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(20),
                         gradient: LinearGradient(
                           colors: [
                             cor.withOpacity(0.8),
@@ -358,7 +358,7 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
                                   _formatCurrency(extra.value),
@@ -414,7 +414,7 @@ class _ClientHomeContentState extends State<ClientHomeContent> {
   Widget _buildCardFesta() {
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
